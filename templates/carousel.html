@@ -36,6 +36,7 @@
       --ink: #37383C;
       --muted: #5C5D62;
       --card: #E7F3F1;
+      --shape: #D5EBE6;
       --line: #D9DDD9;
     }
 
@@ -58,208 +59,225 @@
       font-family: "Inter", sans-serif;
       position: relative;
       overflow: hidden;
+      isolation: isolate;
     }
 
-    .orb {
+    .shape {
       position: absolute;
       border-radius: 50%;
-      background: #D7EBE7;
+      background: var(--shape);
       pointer-events: none;
+      z-index: -1;
     }
-    .orb-a { width: 420px; height: 420px; right: -160px; bottom: -180px; }
-    .orb-b { width: 220px; height: 220px; right: 160px; bottom: -100px; background: #E4F2EF; }
+    .shape-cover {
+      width: 760px;
+      height: 760px;
+      right: -180px;
+      top: 250px;
+    }
+    .shape-cover-b {
+      width: 280px;
+      height: 280px;
+      left: -90px;
+      bottom: 160px;
+      background: #E4F2EF;
+    }
+    .shape-cta {
+      width: 640px;
+      height: 640px;
+      left: 220px;
+      top: 340px;
+      background: #E4F2EF;
+    }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: 12px;
     }
     .brand img {
-      width: 64px;
-      height: 58px;
+      width: 48px;
+      height: 44px;
       object-fit: contain;
     }
     .brand-name {
       font-weight: 700;
-      font-size: 28px;
+      font-size: 26px;
       letter-spacing: -0.03em;
       line-height: 1;
       color: var(--ink);
     }
     .brand-sub {
-      margin-top: 6px;
+      margin-top: 4px;
       font-weight: 600;
-      font-size: 13px;
-      letter-spacing: 0.22em;
+      font-size: 12px;
+      letter-spacing: 0.2em;
       color: var(--teal);
     }
 
-    .cover {
-      padding: 72px 80px 68px;
+    .cover, .inner, .cta {
+      height: 1350px;
+      padding: 64px 80px 56px;
       display: flex;
       flex-direction: column;
       position: relative;
       z-index: 1;
     }
-    .cover-main {
+
+    .cover-main, .cta-main, .stage {
       flex: 1;
       display: flex;
       flex-direction: column;
       justify-content: center;
-      padding: 24px 0 40px;
       min-height: 0;
     }
+
     .pillar {
-      font-weight: 600;
-      font-size: 22px;
-      letter-spacing: 0.16em;
+      align-self: flex-start;
+      font-weight: 700;
+      font-size: 28px;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
-      color: var(--teal-dark);
-      margin-bottom: 28px;
+      color: #F7FBFA;
+      background: var(--teal);
+      padding: 12px 22px;
+      border-radius: 999px;
+      margin-bottom: 36px;
     }
     .hook {
       font-weight: 700;
-      font-size: 78px;
-      line-height: 1.12;
-      letter-spacing: -0.035em;
+      font-size: 104px;
+      line-height: 1.04;
+      letter-spacing: -0.04em;
       color: var(--ink);
-      max-height: 640px;
-      overflow: hidden;
+      max-width: 920px;
     }
-    .cover-foot {
+    .cover-foot, .cta-foot {
       display: flex;
       flex-direction: column;
       align-items: flex-start;
       gap: 8px;
+      padding-top: 28px;
     }
     .handle {
       font-weight: 600;
-      font-size: 26px;
+      font-size: 30px;
       color: var(--teal-dark);
     }
     .slot-label {
       font-weight: 500;
-      font-size: 22px;
+      font-size: 26px;
       color: var(--muted);
     }
 
-    .inner {
-      padding: 56px 72px 52px;
-      display: flex;
-      flex-direction: column;
-      position: relative;
-      z-index: 1;
-    }
     .topbar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding-bottom: 28px;
-      border-bottom: 2px solid var(--line);
     }
     .counter {
-      font-weight: 600;
-      font-size: 24px;
-      color: var(--teal-dark);
-      letter-spacing: 0.04em;
-    }
-    .step {
-      margin-top: 48px;
       font-weight: 700;
-      font-size: 28px;
-      color: var(--teal);
-      letter-spacing: 0.08em;
+      font-size: 32px;
+      color: var(--teal-dark);
+      letter-spacing: 0.02em;
+    }
+    .accent {
+      height: 6px;
+      width: 100%;
+      background: var(--teal);
+      border-radius: 999px;
+      margin: 28px 0 0;
+    }
+    .badge {
+      width: 168px;
+      height: 168px;
+      border-radius: 50%;
+      background: var(--teal);
+      color: #F7FBFA;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 84px;
+      line-height: 1;
+      letter-spacing: -0.04em;
+      margin-bottom: 36px;
     }
     .heading {
-      margin-top: 18px;
       font-weight: 700;
-      font-size: 56px;
-      line-height: 1.08;
-      letter-spacing: -0.03em;
-      max-height: 200px;
-      overflow: hidden;
+      font-size: 72px;
+      line-height: 1.06;
+      letter-spacing: -0.035em;
+      max-width: 920px;
     }
     .body {
       margin-top: 28px;
       font-weight: 400;
-      font-size: 36px;
-      line-height: 1.38;
+      font-size: 44px;
+      line-height: 1.32;
       color: var(--ink);
-      max-height: 520px;
-      overflow: hidden;
+      max-width: 920px;
     }
     .safety {
-      margin-top: auto;
+      margin-top: 36px;
       background: var(--card);
-      border-radius: 24px;
+      border: 3px solid var(--teal);
+      border-radius: 28px;
       padding: 28px 32px;
-      max-height: 240px;
-      overflow: hidden;
     }
     .safety strong {
       display: block;
       font-weight: 700;
-      font-size: 22px;
-      letter-spacing: 0.08em;
+      font-size: 26px;
+      letter-spacing: 0.1em;
       text-transform: uppercase;
       color: var(--teal-dark);
       margin-bottom: 10px;
     }
     .safety p {
       font-weight: 500;
-      font-size: 26px;
-      line-height: 1.35;
+      font-size: 32px;
+      line-height: 1.32;
       color: var(--ink);
     }
-    .safety-spacer { margin-top: auto; }
     .inner-foot {
-      margin-top: 28px;
+      padding-top: 24px;
       font-weight: 500;
-      font-size: 22px;
+      font-size: 24px;
       color: var(--muted);
     }
 
-    .cta {
-      padding: 72px 80px 68px;
-      display: flex;
-      flex-direction: column;
-      position: relative;
-      z-index: 1;
-    }
     .cta-main {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      min-height: 0;
+      align-items: center;
+      text-align: center;
     }
     .cta h1 {
       font-weight: 700;
-      font-size: 72px;
-      line-height: 1.06;
+      font-size: 84px;
+      line-height: 1.05;
       letter-spacing: -0.035em;
-      max-height: 280px;
-      overflow: hidden;
+      max-width: 920px;
     }
     .cta p {
       margin-top: 32px;
       font-weight: 500;
-      font-size: 34px;
-      line-height: 1.35;
+      font-size: 40px;
+      line-height: 1.32;
       color: var(--ink);
-      max-height: 220px;
-      overflow: hidden;
+      max-width: 860px;
     }
     .cta-follow {
       margin-top: 48px;
       display: inline-flex;
-      align-self: flex-start;
       background: var(--teal);
       color: #F7FBFA;
-      font-weight: 600;
-      font-size: 30px;
-      padding: 22px 32px;
+      font-weight: 700;
+      font-size: 36px;
+      padding: 24px 40px;
       border-radius: 999px;
+    }
+    .cta-foot {
+      align-items: center;
     }
   </style>
 </head>
@@ -281,8 +299,8 @@
       const root = document.getElementById("root");
       if (DATA.kind === "cover") {
         root.innerHTML = `<section class="slide cover">
-          <div class="orb orb-a"></div>
-          <div class="orb orb-b"></div>
+          <div class="shape shape-cover"></div>
+          <div class="shape shape-cover-b"></div>
           ${brand()}
           <div class="cover-main">
             <div class="pillar">${escapeHtml(DATA.pillar)}</div>
@@ -295,29 +313,33 @@
         </section>`;
       } else if (DATA.kind === "cta") {
         root.innerHTML = `<section class="slide cta">
-          <div class="orb orb-a"></div>
-          <div class="orb orb-b"></div>
+          <div class="shape shape-cta"></div>
           ${brand()}
           <div class="cta-main">
             <h1 data-fit="cta-title">${escapeHtml(DATA.heading)}</h1>
             <p data-fit="cta-body">${escapeHtml(DATA.body)}</p>
             <div class="cta-follow">Siga @casapraticautilidade</div>
           </div>
-          <div class="handle">Salve pra usar depois</div>
+          <div class="cta-foot">
+            <div class="handle">Salve pra usar depois</div>
+          </div>
         </section>`;
       } else {
         const safety = DATA.safety
           ? `<div class="safety"><strong>Segurança</strong><p data-fit="safety">${escapeHtml(DATA.safety)}</p></div>`
-          : `<div class="safety-spacer"></div>`;
+          : "";
         root.innerHTML = `<section class="slide inner">
           <div class="topbar">
             ${brand()}
             <div class="counter">${DATA.index}/${DATA.total}</div>
           </div>
-          <div class="step">PASSO ${DATA.step}</div>
-          <h2 class="heading" data-fit="heading">${escapeHtml(DATA.heading)}</h2>
-          <p class="body" data-fit="body">${escapeHtml(DATA.body)}</p>
-          ${safety}
+          <div class="accent"></div>
+          <div class="stage">
+            <div class="badge">${DATA.step}</div>
+            <h2 class="heading" data-fit="heading">${escapeHtml(DATA.heading)}</h2>
+            <p class="body" data-fit="body">${escapeHtml(DATA.body)}</p>
+            ${safety}
+          </div>
           <div class="inner-foot">Casa Prática Utilidades</div>
         </section>`;
       }
@@ -332,37 +354,56 @@
     }
 
     const LIMITS = {
-      hook: [52, 78],
-      heading: [40, 56],
-      body: [28, 36],
-      safety: [22, 26],
-      "cta-title": [48, 72],
-      "cta-body": [26, 34],
+      hook: [96, 104],
+      heading: [64, 72],
+      body: [40, 44],
+      safety: [28, 32],
+      "cta-title": [72, 84],
+      "cta-body": [40, 44],
     };
 
-    function fits(el) {
-      return el.scrollHeight <= el.clientHeight + 4 && el.scrollWidth <= el.clientWidth + 2;
+    function textFits(el) {
+      return el.scrollWidth <= el.clientWidth + 2;
+    }
+
+    function regionFits(region) {
+      return region.scrollHeight <= region.clientHeight + 2;
     }
 
     function fitAll() {
       const problems = [];
-      document.querySelectorAll("[data-fit]").forEach((el) => {
+      const region = document.querySelector(".cover-main, .stage, .cta-main");
+      const fitted = [...document.querySelectorAll("[data-fit]")];
+      fitted.forEach((el) => {
         const kind = el.getAttribute("data-fit");
+        el.style.fontSize = LIMITS[kind][1] + "px";
+      });
+
+      const order = ["body", "safety", "heading", "hook", "cta-body", "cta-title"];
+      for (const kind of order) {
+        const el = fitted.find((node) => node.getAttribute("data-fit") === kind);
+        if (!el) continue;
         const [min, max] = LIMITS[kind];
         let size = max;
-        el.style.fontSize = size + "px";
-        while (size > min && !fits(el)) {
+        while (size > min && (!textFits(el) || (region && !regionFits(region)))) {
           size -= 1;
           el.style.fontSize = size + "px";
         }
-        if (!fits(el)) {
-          problems.push(kind + " overflow at " + size + "px");
-        }
+      }
+
+      fitted.forEach((el) => {
+        const kind = el.getAttribute("data-fit");
+        const size = parseFloat(el.style.fontSize);
+        if (!textFits(el)) problems.push(kind + " overflow at " + size + "px");
       });
-      document.querySelectorAll("h1, h2, p, .hook, .heading, .body, .safety p").forEach((el) => {
+      if (region && !regionFits(region)) {
+        problems.push("content block overflow");
+      }
+
+      document.querySelectorAll("h1, h2, p, .hook, .heading, .body, .safety, .badge, .pillar, .cta-follow").forEach((el) => {
         const rect = el.getBoundingClientRect();
         if (rect.width === 0 && rect.height === 0) return;
-        if (rect.left < 24 || rect.right > 1056 || rect.top < 24 || rect.bottom > 1326) {
+        if (rect.left < 64 || rect.right > 1016 || rect.top < 36 || rect.bottom > 1314) {
           problems.push("text outside slide margins");
         }
       });
