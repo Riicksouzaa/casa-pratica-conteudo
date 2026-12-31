@@ -1,0 +1,259 @@
+"""Content rules for the frozen calendar. No network and no model calls."""
+
+from __future__ import annotations
+
+import re
+from collections import Counter
+
+from casa_pipeline.calendar import PILLAR_LABELS, PROMO_SLOTS, STORY_SLOTS, TIP_SLOTS
+
+SLOTS = ("07:30", "12:30", "19:30")
+FORMATS = {"07:30": "quick_win", "12:30": "guia", "19:30": "rotina"}
+
+BANNED = [
+    r"\bo melhor\b",
+    r"\ba melhor\b",
+    r"\bos melhores\b",
+    r"\bas melhores\b",
+    r"o mais fácil do mundo",
+    r"a mais fácil do mundo",
+    r"no mundo de hoje",
+    r"você não vai acreditar",
+    r"descubra o segredo",
+    r"não é .{0,40}, é ",
+    r"!",
+]
+
+BRANDS = [
+    "ypê", "ype", "omo", "brilhante", "cif", "ajax", "pinho sol",
+    "bombril", "assolan", "vanish", "downy", "comfort", "ariel", "ace",
+    "lysoform", "candida", "qboa", "santa clara", "ype ",
+]
+
+PRODUCT_WORDS = [
+    "água sanitária", "alcool", "álcool", "detergente", "desinfetante",
+    "vinagre", "bicarbonato", "sabão", "amaciante", "cloro", "multiuso",
+    "saponáceo", "removedor", "água oxigenada",
+]
+
+MIX_PAIRS = [
+    ("água sanitária", "vinagre"),
+    ("água sanitária", "amônia"),
+    ("água sanitária", "amoníaco"),
+    ("água sanitária", "álcool"),
+    ("água sanitária", "alcool"),
+    ("água sanitária", "limão"),
+    ("água sanitária", "ácido"),
+    ("cloro", "vinagre"),
+    ("cloro", "amônia"),
+    ("água oxigenada", "vinagre"),
+]
+
+
+def words(text: str) -> int:
+    return len(re.findall(r"\S+", text or ""))
+
+
+def _blob(post: dict) -> str:
+    parts = [post.get("title", ""), post.get("caption", ""), post.get("alt_text", "")]
+    cta = post.get("cta") or {}
+    parts.extend([cta.get("heading", ""), cta.get("body", "")])
+    for slide in post.get("slides") or []:
+        parts.extend([slide.get("heading", ""), slide.get("body", ""), slide.get("safety") or ""])
+    return "\n".join(parts)
+
+
+def validate_calendar(calendar: dict) -> list[str]:
+    errors: list[str] = []
+    posts = calendar.get("posts")
+    if not isinstance(posts, list):
+        return ["posts precisa ser uma lista"]
+    if len(posts) != 90:
+        errors.append(f"esperado 90 posts, veio {len(posts)}")
+
+    dates = sorted({post.get("date") for post in posts})
+    if len(dates) != 30:
+        errors.append(f"esperado 30 datas, veio {len(dates)}")
+
+    topics = []
+    ids = []
+    pillars = Counter()
+    by_date: dict[str, list] = {}
+
+    for post in posts:
+        pid = post.get("id", "?")
+        ids.append(pid)
+        topics.append(post.get("topic"))
+        pillars[post.get("pillar")] += 1
+        by_date.setdefault(post.get("date"), []).append(post)
+
+        for field in ("id", "date", "slot", "pillar", "topic", "title", "format", "caption", "alt_text"):
+            if not post.get(field):
+                errors.append(f"{pid}: campo ausente {field}")
+
+        if post.get("slot") not in SLOTS:
+            errors.append(f"{pid}: slot inválido")
+        elif post.get("format") != FORMATS[post["slot"]]:
+            errors.append(f"{pid}: formato {post.get('format')} não combina com o slot {post.get('slot')}")
+
+        if post.get("pillar") not in PILLAR_LABELS:
+            errors.append(f"{pid}: pilar inválido {post.get('pillar')}")
+
+        slides = post.get("slides") or []
+        if not 5 <= len(slides) <= 8:
+            errors.append(f"{pid}: precisa de 5 a 8 slides de conteúdo, veio {len(slides)}")
+
+        for index, slide in enumerate(slides, start=1):
+            heading = slide.get("heading") or ""
+            body = slide.get("body") or ""
+            if not heading or not body:
+                errors.append(f"{pid}: slide {index} sem título ou texto")
+            if words(body) > 35:
+                errors.append(f"{pid}: slide {index} com {words(body)} palavras")
+            if words(heading) > 8:
+                errors.append(f"{pid}: título do slide {index} longo demais")
+            safety = slide.get("safety")
+            if safety and words(safety) > 32:
+                errors.append(f"{pid}: nota de segurança do slide {index} longa demais")
+
+        cta = post.get("cta") or {}
+        cta_text = f"{cta.get('heading', '')} {cta.get('body', '')}"
+        if "Salve pra usar depois" not in cta_text and "Salve pra usar depois" not in (post.get("caption") or ""):
+            errors.append(f"{pid}: CTA sem 'Salve pra usar depois'")
+        if "@casapraticautilidade" not in cta_text:
+            errors.append(f"{pid}: CTA sem o perfil")
+
+        caption = post.get("caption") or ""
+        if len(caption) > 1500:
+            errors.append(f"{pid}: legenda com {len(caption)} caracteres")
+        tags = re.findall(r"#[\wÀ-ÿ]+", caption)
+        if not 3 <= len(tags) <= 5:
+            errors.append(f"{pid}: legenda com {len(tags)} hashtags")
+
+        alt = post.get("alt_text") or ""
+        if len(alt) > 1000:
+            errors.append(f"{pid}: alt text longo demais")
+
+        blob = _blob(post)
+        low = blob.lower()
+        for pattern in BANNED:
+            if re.search(pattern, low, flags=re.IGNORECASE):
+                errors.append(f"{pid}: expressão bloqueada /{pattern}/")
+        for brand in BRANDS:
+            if re.search(rf"\b{re.escape(brand)}\b", low):
+                errors.append(f"{pid}: marca citada ({brand})")
+
+        mentions_product = any(word in low for word in PRODUCT_WORDS)
+        if mentions_product:
+            safety_blob = " ".join((slide.get("safety") or "") for slide in slides).lower()
+            if "nunca misture" not in safety_blob and "rótulo" not in safety_blob:
+                errors.append(f"{pid}: produto citado sem nota de segurança")
+            if "água sanitária" in low or "cloro" in low:
+                if "nunca misture" not in low:
+                    errors.append(f"{pid}: água sanitária sem aviso para não misturar")
+
+        for left, right in MIX_PAIRS:
+            if left in low and right in low:
+                # Allowed only as a prohibition.
+                if "nunca misture" not in low and "não misture" not in low:
+                    errors.append(f"{pid}: cita {left} e {right} sem proibir a mistura")
+
+    if len(set(ids)) != len(ids):
+        errors.append("ids repetidos")
+    if len(set(topics)) != len(topics):
+        errors.append("temas repetidos")
+
+    if pillars and (max(pillars.values()) - min(pillars.values()) > 0 or set(pillars) != set(PILLAR_LABELS)):
+        errors.append(f"pilares desbalanceados: {dict(pillars)}")
+
+    for date, day_posts in by_date.items():
+        slots = [post.get("slot") for post in day_posts]
+        if sorted(slots) != list(SLOTS):
+            errors.append(f"{date}: slots incompletos {slots}")
+
+    errors.extend(validate_stories(calendar, posts))
+    return errors
+
+
+def validate_stories(calendar: dict, posts: list[dict]) -> list[str]:
+    errors: list[str] = []
+    stories = calendar.get("stories")
+    if not isinstance(stories, list):
+        return ["stories precisa ser uma lista"]
+    if len(stories) != 150:
+        errors.append(f"esperado 150 stories, veio {len(stories)}")
+
+    posts_by_id = {post.get("id"): post for post in posts}
+    ids = []
+    tip_topics = []
+    by_date: dict[str, list] = {}
+
+    for story in stories:
+        sid = story.get("id", "?")
+        ids.append(sid)
+        by_date.setdefault(story.get("date"), []).append(story)
+        kind = story.get("kind")
+        if kind not in {"promo", "tip"}:
+            errors.append(f"{sid}: kind inválido")
+        if story.get("slot") not in STORY_SLOTS:
+            errors.append(f"{sid}: horário de story inválido")
+
+        blob_parts = [story.get("title", ""), story.get("body", ""), story.get("safety") or "", story.get("alt_text", "")]
+        low = "\n".join(blob_parts).lower()
+        for pattern in BANNED:
+            if re.search(pattern, low, flags=re.IGNORECASE):
+                errors.append(f"{sid}: expressão bloqueada /{pattern}/")
+        for brand in BRANDS:
+            if re.search(rf"\b{re.escape(brand)}\b", low):
+                errors.append(f"{sid}: marca citada ({brand})")
+
+        if kind == "promo":
+            carousel = posts_by_id.get(story.get("carousel_id"))
+            if not carousel:
+                errors.append(f"{sid}: carrossel ausente")
+            else:
+                expected_slot = PROMO_SLOTS.get(carousel.get("slot"))
+                if story.get("slot") != expected_slot:
+                    errors.append(f"{sid}: promo fora do horário logo após o feed")
+                if story.get("title") != carousel.get("title"):
+                    errors.append(f"{sid}: título da promo diferente da capa")
+            if story.get("label") != "Post novo no feed":
+                errors.append(f"{sid}: promo sem o texto 'Post novo no feed'")
+        elif kind == "tip":
+            tip_topics.append(story.get("topic"))
+            if story.get("slot") not in TIP_SLOTS:
+                errors.append(f"{sid}: dica fora de 10:00 ou 21:30")
+            body = story.get("body") or ""
+            if not story.get("title") or not body:
+                errors.append(f"{sid}: dica sem título ou texto")
+            if words(body) > 30:
+                errors.append(f"{sid}: dica com {words(body)} palavras")
+            if story.get("pillar") not in PILLAR_LABELS:
+                errors.append(f"{sid}: pilar inválido")
+            mentions_product = any(word in low for word in PRODUCT_WORDS)
+            if mentions_product:
+                safety = (story.get("safety") or "").lower()
+                if "nunca misture" not in safety and "rótulo" not in safety:
+                    errors.append(f"{sid}: produto citado sem nota de segurança")
+            for left, right in MIX_PAIRS:
+                if left in low and right in low and "nunca misture" not in low and "não misture" not in low:
+                    errors.append(f"{sid}: cita mistura sem proibir")
+
+        alt = story.get("alt_text") or ""
+        if not alt or len(alt) > 1000:
+            errors.append(f"{sid}: alt text ausente ou longo")
+
+    if len(set(ids)) != len(ids):
+        errors.append("ids de story repetidos")
+    if len(set(tip_topics)) != len(tip_topics):
+        errors.append("temas de dica repetidos")
+
+    for date, day_stories in by_date.items():
+        slots = sorted(story.get("slot") for story in day_stories)
+        if slots != sorted(STORY_SLOTS):
+            errors.append(f"{date}: stories incompletos {slots}")
+        kinds = [story.get("kind") for story in day_stories]
+        if kinds.count("promo") != 3 or kinds.count("tip") != 2:
+            errors.append(f"{date}: esperado 3 promos e 2 dicas")
+
+    return errors

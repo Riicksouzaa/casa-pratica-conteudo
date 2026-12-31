@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Casa Prática</title>
+  <style>
+    @font-face {
+      font-family: "Inter";
+      src: url("../assets/fonts/Inter-Regular.ttf") format("truetype");
+      font-weight: 400;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: "Inter";
+      src: url("../assets/fonts/Inter-Medium.ttf") format("truetype");
+      font-weight: 500;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: "Inter";
+      src: url("../assets/fonts/Inter-SemiBold.ttf") format("truetype");
+      font-weight: 600;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: "Inter";
+      src: url("../assets/fonts/Inter-Bold.ttf") format("truetype");
+      font-weight: 700;
+      font-style: normal;
+    }
+
+    :root {
+      --bg: #F4F3F1;
+      --teal: #209384;
+      --teal-dark: #167A6E;
+      --ink: #37383C;
+      --muted: #5C5D62;
+      --card: #E7F3F1;
+      --line: #D9DDD9;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 1080px;
+      height: 1350px;
+      background: var(--bg);
+      overflow: hidden;
+    }
+
+    #root, .slide {
+      width: 1080px;
+      height: 1350px;
+    }
+    .slide {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Inter", sans-serif;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      background: #D7EBE7;
+      pointer-events: none;
+    }
+    .orb-a { width: 420px; height: 420px; right: -160px; bottom: -180px; }
+    .orb-b { width: 220px; height: 220px; right: 160px; bottom: -100px; background: #E4F2EF; }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .brand img {
+      width: 64px;
+      height: 58px;
+      object-fit: contain;
+    }
+    .brand-name {
+      font-weight: 700;
+      font-size: 28px;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      color: var(--ink);
+    }
+    .brand-sub {
+      margin-top: 6px;
+      font-weight: 600;
+      font-size: 13px;
+      letter-spacing: 0.22em;
+      color: var(--teal);
+    }
+
+    .cover {
+      padding: 72px 80px 68px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      z-index: 1;
+    }
+    .cover-main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 24px 0 40px;
+      min-height: 0;
+    }
+    .pillar {
+      font-weight: 600;
+      font-size: 22px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--teal-dark);
+      margin-bottom: 28px;
+    }
+    .hook {
+      font-weight: 700;
+      font-size: 78px;
+      line-height: 1.12;
+      letter-spacing: -0.035em;
+      color: var(--ink);
+      max-height: 640px;
+      overflow: hidden;
+    }
+    .cover-foot {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .handle {
+      font-weight: 600;
+      font-size: 26px;
+      color: var(--teal-dark);
+    }
+    .slot-label {
+      font-weight: 500;
+      font-size: 22px;
+      color: var(--muted);
+    }
+
+    .inner {
+      padding: 56px 72px 52px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      z-index: 1;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 28px;
+      border-bottom: 2px solid var(--line);
+    }
+    .counter {
+      font-weight: 600;
+      font-size: 24px;
+      color: var(--teal-dark);
+      letter-spacing: 0.04em;
+    }
+    .step {
+      margin-top: 48px;
+      font-weight: 700;
+      font-size: 28px;
+      color: var(--teal);
+      letter-spacing: 0.08em;
+    }
+    .heading {
+      margin-top: 18px;
+      font-weight: 700;
+      font-size: 56px;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      max-height: 200px;
+      overflow: hidden;
+    }
+    .body {
+      margin-top: 28px;
+      font-weight: 400;
+      font-size: 36px;
+      line-height: 1.38;
+      color: var(--ink);
+      max-height: 520px;
+      overflow: hidden;
+    }
+    .safety {
+      margin-top: auto;
+      background: var(--card);
+      border-radius: 24px;
+      padding: 28px 32px;
+      max-height: 240px;
+      overflow: hidden;
+    }
+    .safety strong {
+      display: block;
+      font-weight: 700;
+      font-size: 22px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--teal-dark);
+      margin-bottom: 10px;
+    }
+    .safety p {
+      font-weight: 500;
+      font-size: 26px;
+      line-height: 1.35;
+      color: var(--ink);
+    }
+    .safety-spacer { margin-top: auto; }
+    .inner-foot {
+      margin-top: 28px;
+      font-weight: 500;
+      font-size: 22px;
+      color: var(--muted);
+    }
+
+    .cta {
+      padding: 72px 80px 68px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      z-index: 1;
+    }
+    .cta-main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 0;
+    }
+    .cta h1 {
+      font-weight: 700;
+      font-size: 72px;
+      line-height: 1.06;
+      letter-spacing: -0.035em;
+      max-height: 280px;
+      overflow: hidden;
+    }
+    .cta p {
+      margin-top: 32px;
+      font-weight: 500;
+      font-size: 34px;
+      line-height: 1.35;
+      color: var(--ink);
+      max-height: 220px;
+      overflow: hidden;
+    }
+    .cta-follow {
+      margin-top: 48px;
+      display: inline-flex;
+      align-self: flex-start;
+      background: var(--teal);
+      color: #F7FBFA;
+      font-weight: 600;
+      font-size: 30px;
+      padding: 22px 32px;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script>
+    function brand() {
+      return `<div class="brand">
+        <img src="../assets/brand/icon.png" alt="">
+        <div>
+          <div class="brand-name">Casa Prática</div>
+          <div class="brand-sub">UTILIDADES</div>
+        </div>
+      </div>`;
+    }
+
+    function render() {
+      const DATA = window.SLIDE;
+      const root = document.getElementById("root");
+      if (DATA.kind === "cover") {
+        root.innerHTML = `<section class="slide cover">
+          <div class="orb orb-a"></div>
+          <div class="orb orb-b"></div>
+          ${brand()}
+          <div class="cover-main">
+            <div class="pillar">${escapeHtml(DATA.pillar)}</div>
+            <h1 class="hook" data-fit="hook">${escapeHtml(DATA.title)}</h1>
+          </div>
+          <div class="cover-foot">
+            <div class="handle">@casapraticautilidade</div>
+            <div class="slot-label">${escapeHtml(DATA.slotLabel)}</div>
+          </div>
+        </section>`;
+      } else if (DATA.kind === "cta") {
+        root.innerHTML = `<section class="slide cta">
+          <div class="orb orb-a"></div>
+          <div class="orb orb-b"></div>
+          ${brand()}
+          <div class="cta-main">
+            <h1 data-fit="cta-title">${escapeHtml(DATA.heading)}</h1>
+            <p data-fit="cta-body">${escapeHtml(DATA.body)}</p>
+            <div class="cta-follow">Siga @casapraticautilidade</div>
+          </div>
+          <div class="handle">Salve pra usar depois</div>
+        </section>`;
+      } else {
+        const safety = DATA.safety
+          ? `<div class="safety"><strong>Segurança</strong><p data-fit="safety">${escapeHtml(DATA.safety)}</p></div>`
+          : `<div class="safety-spacer"></div>`;
+        root.innerHTML = `<section class="slide inner">
+          <div class="topbar">
+            ${brand()}
+            <div class="counter">${DATA.index}/${DATA.total}</div>
+          </div>
+          <div class="step">PASSO ${DATA.step}</div>
+          <h2 class="heading" data-fit="heading">${escapeHtml(DATA.heading)}</h2>
+          <p class="body" data-fit="body">${escapeHtml(DATA.body)}</p>
+          ${safety}
+          <div class="inner-foot">Casa Prática Utilidades</div>
+        </section>`;
+      }
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    const LIMITS = {
+      hook: [52, 78],
+      heading: [40, 56],
+      body: [28, 36],
+      safety: [22, 26],
+      "cta-title": [48, 72],
+      "cta-body": [26, 34],
+    };
+
+    function fits(el) {
+      return el.scrollHeight <= el.clientHeight + 4 && el.scrollWidth <= el.clientWidth + 2;
+    }
+
+    function fitAll() {
+      const problems = [];
+      document.querySelectorAll("[data-fit]").forEach((el) => {
+        const kind = el.getAttribute("data-fit");
+        const [min, max] = LIMITS[kind];
+        let size = max;
+        el.style.fontSize = size + "px";
+        while (size > min && !fits(el)) {
+          size -= 1;
+          el.style.fontSize = size + "px";
+        }
+        if (!fits(el)) {
+          problems.push(kind + " overflow at " + size + "px");
+        }
+      });
+      document.querySelectorAll("h1, h2, p, .hook, .heading, .body, .safety p").forEach((el) => {
+        const rect = el.getBoundingClientRect();
+        if (rect.width === 0 && rect.height === 0) return;
+        if (rect.left < 24 || rect.right > 1056 || rect.top < 24 || rect.bottom > 1326) {
+          problems.push("text outside slide margins");
+        }
+      });
+      return problems;
+    }
+
+    window.renderSlide = function () {
+      render();
+      return document.fonts.ready.then(() => {
+        const problems = fitAll();
+        window.__overflow = problems;
+        return problems;
+      });
+    };
+  </script>
+</body>
+</html>

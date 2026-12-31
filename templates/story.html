@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Casa Prática Story</title>
+  <style>
+    @font-face { font-family: "Inter"; src: url("../assets/fonts/Inter-Regular.ttf") format("truetype"); font-weight: 400; }
+    @font-face { font-family: "Inter"; src: url("../assets/fonts/Inter-Medium.ttf") format("truetype"); font-weight: 500; }
+    @font-face { font-family: "Inter"; src: url("../assets/fonts/Inter-SemiBold.ttf") format("truetype"); font-weight: 600; }
+    @font-face { font-family: "Inter"; src: url("../assets/fonts/Inter-Bold.ttf") format("truetype"); font-weight: 700; }
+
+    :root {
+      --bg: #F4F3F1;
+      --teal: #209384;
+      --teal-dark: #167A6E;
+      --ink: #37383C;
+      --muted: #5C5D62;
+      --card: #E7F3F1;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 1080px; height: 1920px; background: var(--bg); overflow: hidden; }
+
+    #root, .story {
+      width: 1080px;
+      height: 1920px;
+    }
+    .story {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Inter", sans-serif;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      background: #D7EBE7;
+      pointer-events: none;
+    }
+    .orb-a { width: 460px; height: 460px; right: -150px; bottom: 180px; }
+    .orb-b { width: 240px; height: 240px; left: -80px; top: 280px; background: #E4F2EF; }
+
+    /* Safe area: top 250px and bottom 300px stay clear of profile chrome and reply bar. */
+    .safe {
+      position: absolute;
+      top: 250px;
+      bottom: 300px;
+      left: 72px;
+      right: 72px;
+      display: flex;
+      flex-direction: column;
+      z-index: 1;
+    }
+
+    .brand { display: flex; align-items: center; gap: 16px; }
+    .brand img { width: 68px; height: 60px; object-fit: contain; }
+    .brand-name { font-weight: 700; font-size: 30px; letter-spacing: -0.03em; line-height: 1; }
+    .brand-sub { margin-top: 6px; font-weight: 600; font-size: 14px; letter-spacing: 0.22em; color: var(--teal); }
+
+    .kicker {
+      margin-top: 56px;
+      font-weight: 600;
+      font-size: 26px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--teal-dark);
+    }
+
+    .title {
+      margin-top: 28px;
+      font-weight: 700;
+      font-size: 72px;
+      line-height: 1.06;
+      letter-spacing: -0.035em;
+      max-height: 520px;
+      overflow: hidden;
+    }
+
+    .body {
+      margin-top: 32px;
+      font-weight: 400;
+      font-size: 40px;
+      line-height: 1.35;
+      max-height: 420px;
+      overflow: hidden;
+    }
+
+    .safety {
+      margin-top: 36px;
+      background: var(--card);
+      border-radius: 24px;
+      padding: 28px 32px;
+      max-height: 220px;
+      overflow: hidden;
+    }
+    .safety strong {
+      display: block;
+      font-size: 22px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--teal-dark);
+      margin-bottom: 8px;
+    }
+    .safety p { font-weight: 500; font-size: 28px; line-height: 1.35; }
+
+    .foot {
+      margin-top: auto;
+      font-weight: 600;
+      font-size: 28px;
+      color: var(--teal-dark);
+    }
+
+    .promo-label {
+      margin-top: 72px;
+      display: inline-flex;
+      align-self: flex-start;
+      background: var(--teal);
+      color: #F7FBFA;
+      font-weight: 700;
+      font-size: 32px;
+      padding: 18px 28px;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script>
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function brand() {
+      return `<div class="brand">
+        <img src="../assets/brand/icon.png" alt="">
+        <div>
+          <div class="brand-name">Casa Prática</div>
+          <div class="brand-sub">UTILIDADES</div>
+        </div>
+      </div>`;
+    }
+
+    function render() {
+      const data = window.SLIDE;
+      const root = document.getElementById("root");
+      if (data.kind === "promo") {
+        root.innerHTML = `<section class="story">
+          <div class="orb orb-a"></div>
+          <div class="orb orb-b"></div>
+          <div class="safe">
+            ${brand()}
+            <div class="promo-label">Post novo no feed</div>
+            <h1 class="title" data-fit="title">${escapeHtml(data.title)}</h1>
+            <div class="foot">@casapraticautilidade</div>
+          </div>
+        </section>`;
+      } else {
+        const safety = data.safety
+          ? `<div class="safety"><strong>Segurança</strong><p data-fit="safety">${escapeHtml(data.safety)}</p></div>`
+          : "";
+        root.innerHTML = `<section class="story">
+          <div class="orb orb-a"></div>
+          <div class="orb orb-b"></div>
+          <div class="safe">
+            ${brand()}
+            <div class="kicker">${escapeHtml(data.pillar)}</div>
+            <h1 class="title" data-fit="title">${escapeHtml(data.title)}</h1>
+            <p class="body" data-fit="body">${escapeHtml(data.body)}</p>
+            ${safety}
+            <div class="foot">@casapraticautilidade</div>
+          </div>
+        </section>`;
+      }
+    }
+
+    const LIMITS = { title: [44, 72], body: [30, 40], safety: [22, 28] };
+
+    function fits(el) {
+      return el.scrollHeight <= el.clientHeight + 4 && el.scrollWidth <= el.clientWidth + 2;
+    }
+
+    function fitAll() {
+      const problems = [];
+      document.querySelectorAll("[data-fit]").forEach((el) => {
+        const kind = el.getAttribute("data-fit");
+        const [min, max] = LIMITS[kind];
+        let size = max;
+        el.style.fontSize = size + "px";
+        while (size > min && !fits(el)) {
+          size -= 1;
+          el.style.fontSize = size + "px";
+        }
+        if (!fits(el)) problems.push(kind + " overflow at " + size + "px");
+      });
+      const safe = document.querySelector(".safe");
+      if (safe) {
+        const box = safe.getBoundingClientRect();
+        if (box.top < 249 || box.bottom > 1920 - 299) problems.push("safe area violated");
+        safe.querySelectorAll("h1, p, .brand, .foot, .promo-label, .safety").forEach((el) => {
+          const rect = el.getBoundingClientRect();
+          if (rect.top < 250 || rect.bottom > 1620 || rect.left < 40 || rect.right > 1040) {
+            problems.push("content outside safe area");
+          }
+        });
+      }
+      return problems;
+    }
+
+    window.renderSlide = function () {
+      render();
+      return document.fonts.ready.then(() => fitAll());
+    };
+  </script>
+</body>
+</html>
