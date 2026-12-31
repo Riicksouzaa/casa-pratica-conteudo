@@ -109,6 +109,8 @@ def main() -> None:
         when = scheduled_at(item)
         if when > now:
             continue
+        # Reload before each decision so a second runner can see a log the other just wrote.
+        log = load_log(args.log)
         if already_logged(log, item):
             continue
         late = now - when
@@ -116,6 +118,9 @@ def main() -> None:
             skipped += 1
             print(f"SKIP {item['date']} {item['slot']} {item['item_type']} {item['id']} atrasado {int(late.total_seconds() // 60)} min")
             if not args.dry_run:
+                log = load_log(args.log)
+                if already_logged(log, item):
+                    continue
                 entry = log["posts"].setdefault(item["id"], {})
                 entry[channel_for(item)] = {
                     "status": "skipped",
@@ -125,9 +130,14 @@ def main() -> None:
                 }
                 save_log(args.log, log)
             continue
+        log = load_log(args.log)
+        if already_logged(log, item):
+            print(f"SKIP {item['date']} {item['slot']} {item['item_type']} {item['id']} já registrado")
+            continue
         due += 1
         print(f"DUE {item['date']} {item['slot']} {item['item_type']} {item['id']} {item['title']}")
         run_post(item, args.dry_run, args.facebook)
+        log = load_log(args.log)
 
     if due == 0 and skipped == 0:
         print(f"Nada devido em {now.isoformat()}")

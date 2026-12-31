@@ -1,0 +1,23 @@
+{
+  "posts": {
+    "2026-12-31-1230": {
+      "instagram": {
+        "status": "published",
+        "media_id": "18066554291549193",
+        "at": "2026-12-31T15:33:00+00:00"
+      }
+    },
+    "2026-12-31-promo-1235": {
+      "instagram_story": {
+        "status": "published",
+        "at": "2026-12-31T15:39:00+00:00"
+      }
+    },
+    "extra-2026-12-31-1045": {
+      "instagram_story": {
+        "status": "published",
+        "media_id": "18114831794261960"
+      }
+    }
+  }
+}

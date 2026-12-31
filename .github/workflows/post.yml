@@ -1,0 +1,61 @@
+name: Post due items
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: post
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+          lfs: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Post due items
+        env:
+          POSTING_ENABLED: "1"
+          META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ vars.IG_USER_ID }}
+          FB_PAGE_ID: ${{ vars.FB_PAGE_ID }}
+          PUBLIC_BASE_URL: ${{ vars.PUBLIC_BASE_URL }}
+          TZ: America/Sao_Paulo
+        run: python3 scripts/due_post.py
+
+      - name: Commit posted log
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- data/posted-log.json && git diff --cached --quiet -- data/posted-log.json; then
+            echo "posted-log unchanged"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/posted-log.json
+          git commit -m "posted-log update [skip ci]"
+          for attempt in 1 2 3; do
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            echo "push failed, pull --rebase attempt ${attempt}"
+            git fetch origin main
+            git pull --rebase origin main
+          done
+          echo "could not push posted-log after 3 retries"
+          exit 1

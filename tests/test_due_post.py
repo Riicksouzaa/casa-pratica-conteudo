@@ -126,6 +126,36 @@ class DuePostTests(unittest.TestCase):
         late = now.replace(hour=19, minute=40)
         self.assertGreater(late - due_post.scheduled_at(items[0]), due_post.LATE_LIMIT)
 
+    def test_seed_log_marks_today_as_already_posted(self):
+        log = due_post.load_log(ROOT / "data" / "posted-log.json")
+        carousel = {"id": "2026-12-31-1230", "item_type": "carousel"}
+        story = {"id": "2026-12-31-promo-1235", "item_type": "story", "kind": "promo"}
+        extra = log["posts"]["extra-2026-12-31-1045"]["instagram_story"]
+        self.assertTrue(due_post.already_logged(log, carousel))
+        self.assertTrue(due_post.already_logged(log, story))
+        self.assertEqual(log["posts"]["2026-12-31-1230"]["instagram"]["media_id"], "18066554291549193")
+        self.assertEqual(log["posts"]["2026-12-31-1230"]["instagram"]["status"], "published")
+        self.assertEqual(extra["status"], "published")
+        self.assertEqual(extra["media_id"], "18114831794261960")
+
+    def test_recheck_sees_log_written_by_another_runner(self):
+        item = {"id": "2026-12-31-reel-1800", "item_type": "reel", "video": "out/2026-12-31/reel/reel.mp4"}
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "posted-log.json"
+            due_post.save_log(path, {"posts": {}})
+            self.assertFalse(due_post.already_logged(due_post.load_log(path), item))
+            due_post.save_log(
+                path,
+                {
+                    "posts": {
+                        "2026-12-31-reel-1800": {
+                            "instagram_reel": {"status": "published", "media_id": "1"}
+                        }
+                    }
+                },
+            )
+            self.assertTrue(due_post.already_logged(due_post.load_log(path), item))
+
 
 if __name__ == "__main__":
     unittest.main()

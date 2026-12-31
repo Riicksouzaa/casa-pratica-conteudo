@@ -68,6 +68,6 @@ Se o texto não couber no slide, a renderização para com erro.
 
 Leia `docs/POSTING.md` antes de criar token, hospedar as imagens ou ligar qualquer cron.
 
-`post.py --dry-run` e `scripts/due_post.py --dry-run` mostram o que seria enviado e não chamam a API. O arquivo `data/posted-log.json` impede publicar o mesmo id duas vezes. Item com mais de 90 minutos de atraso é registrado como pulado.
+`post.py --dry-run` e `scripts/due_post.py --dry-run` mostram o que seria enviado e não chamam a API. O arquivo `data/posted-log.json` impede publicar o mesmo id duas vezes. Item com mais de 90 minutos de atraso é registrado como pulado. O workflow `.github/workflows/post.yml` chama `scripts/due_post.py` a cada 5 minutos.
 
 A API de stories não adiciona enquete, pergunta, link nem outro sticker interativo.

@@ -124,6 +124,8 @@ Os arquivos precisam continuar públicos enquanto a Meta cria o container.
 
 ## Agendador
 
+O envio fica no GitHub Actions, em `.github/workflows/post.yml`. O workflow roda a cada 5 minutos e também pode ser disparado à mão. Ele usa os secrets e as variables já cadastrados no repositório e grava `data/posted-log.json` de volta em `main`.
+
 Origin CI roda em push e pull request. Ele não tem gatilho de horário, então não serve para os posts do dia.
 
 A fila começa em 2026-12-31 às 12:30. Nesse dia não há item às 07:30, 07:35 nem 10:00. O reel do dia sai às 18:00.
