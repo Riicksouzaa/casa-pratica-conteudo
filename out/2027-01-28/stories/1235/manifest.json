@@ -1,0 +1,11 @@
+{
+  "id": "2027-01-28-promo-1235",
+  "kind": "promo",
+  "images": [
+    "2027-01-28/stories/1235/story.png"
+  ],
+  "publish_images": [
+    "2027-01-28/stories/1235/story.jpg"
+  ],
+  "sha256": "086d77fc58bcee19622d51285febcc2bdf084de42a50f712d94ef19bec191c4d"
+}

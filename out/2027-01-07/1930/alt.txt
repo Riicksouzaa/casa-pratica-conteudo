@@ -1,0 +1,1 @@
+Guia para montar um cardápio semanal a partir do que já existe em casa e gerar a lista de compras.

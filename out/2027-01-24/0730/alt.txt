@@ -1,0 +1,1 @@
+Rotina para pendurar quadro escolhendo a bucha, marcando o ponto e evitando furar perto de tomada.

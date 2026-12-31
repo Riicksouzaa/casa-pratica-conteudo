@@ -1,0 +1,1 @@
+Rotina para medir ingredientes com a mesma xícara e colher rasa quando não há balança.

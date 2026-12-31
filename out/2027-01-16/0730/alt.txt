@@ -1,0 +1,1 @@
+Rotina para distinguir rejunte sujo de rejunte solto, piso oco e umidade que pede profissional.

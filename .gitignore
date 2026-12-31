@@ -1,6 +1,7 @@
-out/
 host/media/
 data/posted-log.json
 __pycache__/
 *.pyc
 .venv/
+.env
+.env.*

@@ -1,0 +1,36 @@
+{
+  "id": "2027-01-04-1230",
+  "date": "2027-01-04",
+  "slot": "12:30",
+  "slides": 8,
+  "images": [
+    "2027-01-04/1230/slide_01.png",
+    "2027-01-04/1230/slide_02.png",
+    "2027-01-04/1230/slide_03.png",
+    "2027-01-04/1230/slide_04.png",
+    "2027-01-04/1230/slide_05.png",
+    "2027-01-04/1230/slide_06.png",
+    "2027-01-04/1230/slide_07.png",
+    "2027-01-04/1230/slide_08.png"
+  ],
+  "publish_images": [
+    "2027-01-04/1230/slide_01.jpg",
+    "2027-01-04/1230/slide_02.jpg",
+    "2027-01-04/1230/slide_03.jpg",
+    "2027-01-04/1230/slide_04.jpg",
+    "2027-01-04/1230/slide_05.jpg",
+    "2027-01-04/1230/slide_06.jpg",
+    "2027-01-04/1230/slide_07.jpg",
+    "2027-01-04/1230/slide_08.jpg"
+  ],
+  "sha256": {
+    "slide_01.png": "2532b6d0684ed7825d082ba5da60030ebf3e1f59dc58f87b6d305414325f1516",
+    "slide_02.png": "5bf9e157ccf2aa27340db9fe6194839cadb3a85a0c4ce6e61e4111ed0ecdea96",
+    "slide_03.png": "dae2b868ab4a569e71910ed99b4df38106221fb2977e51c289afca22545bcf74",
+    "slide_04.png": "2fa1c479a2e98de97a678eaa7f7f1143c1fe4a1280cf57e8924c774a5b6d7179",
+    "slide_05.png": "20546170a9d16bd3809a5d01cc2b9729f1e40445496572255ef769ef6d7b621a",
+    "slide_06.png": "ac8ce9bdd450ec791d71b7c0c3f6755e47be62b7809bc4dfcd2e5a2c6d1268be",
+    "slide_07.png": "bed68f0cfc3e859c8043769a552588013ad75225f995c5e92f36c587371c37e9",
+    "slide_08.png": "a48c1ae6e70cf6bd9a24d47bf902f55bc1e138b2881d5191f17e5d5364c96ad2"
+  }
+}

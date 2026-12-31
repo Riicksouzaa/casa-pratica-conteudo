@@ -1,0 +1,11 @@
+{
+  "id": "2027-01-24-tip-1000",
+  "kind": "tip",
+  "images": [
+    "2027-01-24/stories/1000/story.png"
+  ],
+  "publish_images": [
+    "2027-01-24/stories/1000/story.jpg"
+  ],
+  "sha256": "06257e380974719a1bdeaf4db645ce9619c80ea732ae3473b85925c4108b73ed"
+}

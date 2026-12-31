@@ -1,0 +1,1 @@
+Rotina para guardar ovos na geladeira, com casca intacta, e quebrar um a um antes de usar.
