@@ -79,7 +79,7 @@ def write_jpeg(png_path: Path) -> None:
             png_path.with_suffix(".jpg"),
             format="JPEG",
             quality=92,
-            optimize=False,
+            optimize=True,
             progressive=False,
             subsampling=0,
         )
