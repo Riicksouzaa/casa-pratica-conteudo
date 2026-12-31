@@ -5,7 +5,7 @@ origin({
   jobs: {
     calendar: {
       inputs: ["content/**", "casa_pipeline/**", "tests/**"],
-      steps: ["python3 -m unittest tests/test_calendar.py"],
+      steps: ["python3 -m unittest tests/test_calendar.py tests/test_due_post.py"],
     },
   },
 });

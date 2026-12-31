@@ -5,7 +5,14 @@ from __future__ import annotations
 import re
 from collections import Counter
 
-from casa_pipeline.calendar import PILLAR_LABELS, PROMO_SLOTS, STORY_SLOTS, TIP_SLOTS
+from casa_pipeline.calendar import (
+    PILLAR_LABELS,
+    PROMO_SLOTS,
+    STORY_SLOTS,
+    TIP_SLOTS,
+    carousel_image_paths,
+    story_image_path,
+)
 
 SLOTS = ("07:30", "12:30", "19:30")
 FORMATS = {"07:30": "quick_win", "12:30": "guia", "19:30": "rotina"}
@@ -71,9 +78,10 @@ def validate_calendar(calendar: dict) -> list[str]:
     if len(posts) != 90:
         errors.append(f"esperado 90 posts, veio {len(posts)}")
 
-    dates = sorted({post.get("date") for post in posts})
-    if len(dates) != 30:
-        errors.append(f"esperado 30 datas, veio {len(dates)}")
+    if posts and (posts[0].get("date"), posts[0].get("slot")) != ("2026-12-31", "12:30"):
+        errors.append("o primeiro carrossel precisa ser 2026-12-31 12:30")
+    if any(post.get("date") == "2026-12-31" and post.get("slot") == "07:30" for post in posts):
+        errors.append("2026-12-31 não pode ter carrossel às 07:30")
 
     topics = []
     ids = []
@@ -93,8 +101,15 @@ def validate_calendar(calendar: dict) -> list[str]:
 
         if post.get("slot") not in SLOTS:
             errors.append(f"{pid}: slot inválido")
-        elif post.get("format") != FORMATS[post["slot"]]:
-            errors.append(f"{pid}: formato {post.get('format')} não combina com o slot {post.get('slot')}")
+        elif post.get("format") not in FORMATS.values():
+            errors.append(f"{pid}: formato inválido {post.get('format')}")
+
+        expected_png = carousel_image_paths(post, "png") if post.get("date") and post.get("slot") else []
+        expected_jpg = carousel_image_paths(post, "jpg") if post.get("date") and post.get("slot") else []
+        if post.get("images") != expected_png:
+            errors.append(f"{pid}: caminhos PNG fora do padrão")
+        if post.get("publish_images") != expected_jpg:
+            errors.append(f"{pid}: caminhos JPEG fora do padrão")
 
         if post.get("pillar") not in PILLAR_LABELS:
             errors.append(f"{pid}: pilar inválido {post.get('pillar')}")
@@ -166,10 +181,11 @@ def validate_calendar(calendar: dict) -> list[str]:
     if pillars and (max(pillars.values()) - min(pillars.values()) > 0 or set(pillars) != set(PILLAR_LABELS)):
         errors.append(f"pilares desbalanceados: {dict(pillars)}")
 
-    for date, day_posts in by_date.items():
-        slots = [post.get("slot") for post in day_posts]
-        if sorted(slots) != list(SLOTS):
-            errors.append(f"{date}: slots incompletos {slots}")
+    ordered = [(post.get("date"), post.get("slot")) for post in posts]
+    if ordered != sorted(ordered):
+        errors.append("carrosséis fora de ordem")
+    if len(set(ordered)) != len(ordered):
+        errors.append("dois carrosséis no mesmo horário")
 
     errors.extend(validate_stories(calendar, posts))
     return errors
@@ -197,6 +213,11 @@ def validate_stories(calendar: dict, posts: list[dict]) -> list[str]:
             errors.append(f"{sid}: kind inválido")
         if story.get("slot") not in STORY_SLOTS:
             errors.append(f"{sid}: horário de story inválido")
+        if story.get("date") and story.get("slot") in STORY_SLOTS:
+            if story.get("images") != [story_image_path(story, "png")]:
+                errors.append(f"{sid}: caminho PNG fora do padrão")
+            if story.get("publish_images") != [story_image_path(story, "jpg")]:
+                errors.append(f"{sid}: caminho JPEG fora do padrão")
 
         blob_parts = [story.get("title", ""), story.get("body", ""), story.get("safety") or "", story.get("alt_text", "")]
         low = "\n".join(blob_parts).lower()
@@ -248,12 +269,15 @@ def validate_stories(calendar: dict, posts: list[dict]) -> list[str]:
     if len(set(tip_topics)) != len(tip_topics):
         errors.append("temas de dica repetidos")
 
-    for date, day_stories in by_date.items():
-        slots = sorted(story.get("slot") for story in day_stories)
-        if slots != sorted(STORY_SLOTS):
-            errors.append(f"{date}: stories incompletos {slots}")
-        kinds = [story.get("kind") for story in day_stories]
-        if kinds.count("promo") != 3 or kinds.count("tip") != 2:
-            errors.append(f"{date}: esperado 3 promos e 2 dicas")
+    if stories and (stories[0].get("date"), stories[0].get("slot")) != ("2026-12-31", "12:35"):
+        errors.append("o primeiro story precisa ser 2026-12-31 12:35")
+    skipped = {("2026-12-31", "07:35"), ("2026-12-31", "10:00")}
+    if any((story.get("date"), story.get("slot")) in skipped for story in stories):
+        errors.append("2026-12-31 não pode ter story às 07:35 ou 10:00")
+    ordered = [(story.get("date"), story.get("slot")) for story in stories]
+    if ordered != sorted(ordered):
+        errors.append("stories fora de ordem")
+    if len(set(ordered)) != len(ordered):
+        errors.append("dois stories no mesmo horário")
 
     return errors

@@ -123,6 +123,8 @@ def render_post(page, post: dict, out_root: Path) -> Path:
         "date": post["date"],
         "slot": post["slot"],
         "slides": len(payloads),
+        "images": post.get("images") or [],
+        "publish_images": post.get("publish_images") or [],
         "sha256": {
             path.name: hashlib.sha256(path.read_bytes()).hexdigest()
             for path in sorted(dest.glob("slide_*.png"))
@@ -149,6 +151,8 @@ def render_story(page, story: dict, out_root: Path) -> Path:
     manifest = {
         "id": story["id"],
         "kind": story["kind"],
+        "images": story.get("images") or [],
+        "publish_images": story.get("publish_images") or [],
         "sha256": hashlib.sha256((dest / "story.png").read_bytes()).hexdigest(),
     }
     (dest / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

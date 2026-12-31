@@ -13,7 +13,7 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
-from casa_pipeline.calendar import DEFAULT_CALENDAR, ROOT, find_post, find_story, load_calendar, slot_dir
+from casa_pipeline.calendar import DEFAULT_CALENDAR, ROOT, find_post, find_story, load_calendar
 
 GRAPH_VERSION = os.environ.get("META_GRAPH_VERSION", "v21.0")
 GRAPH = f"https://graph.facebook.com/{GRAPH_VERSION}"
@@ -25,6 +25,24 @@ def env(name: str, required: bool = True) -> str:
     if required and not value:
         raise SystemExit(f"Variável ausente: {name}")
     return value
+
+
+def access_token(required: bool = True) -> str:
+    direct = os.environ.get("META_ACCESS_TOKEN", "").strip()
+    if direct:
+        return direct
+    token_file = os.environ.get("META_ACCESS_TOKEN_FILE", "").strip()
+    if token_file:
+        path = Path(token_file)
+        if not path.is_file():
+            raise SystemExit(f"Arquivo de token ausente: {path}")
+        value = path.read_text(encoding="utf-8").strip()
+        if value:
+            return value
+        raise SystemExit(f"Arquivo de token vazio: {path}")
+    if required:
+        raise SystemExit("Defina META_ACCESS_TOKEN ou META_ACCESS_TOKEN_FILE")
+    return ""
 
 
 def load_log(path: Path) -> dict:
@@ -43,23 +61,21 @@ def save_log(path: Path, data: dict) -> None:
     tmp.replace(path)
 
 
-def carousel_slides(post: dict, out_root: Path) -> list[Path]:
-    folder = out_root / post["date"] / slot_dir(post["slot"])
-    slides = sorted(folder.glob("slide_*.jpg"))
-    if len(slides) < 2:
-        raise SystemExit(f"Slides JPEG ausentes em {folder}. Rode render.py antes.")
-    return slides
+def listed_images(item: dict, out_root: Path) -> list[Path]:
+    relatives = item.get("publish_images") or []
+    if not relatives:
+        raise SystemExit(f"{item.get('id')}: calendário sem publish_images")
+    paths = []
+    for relative in relatives:
+        path = out_root / relative
+        if not path.is_file():
+            raise SystemExit(f"Imagem ausente: {path}. Rode render.py antes.")
+        paths.append(path)
+    return paths
 
 
-def story_image(story: dict, out_root: Path) -> Path:
-    path = out_root / story["date"] / "stories" / slot_dir(story["slot"]) / "story.jpg"
-    if not path.exists():
-        raise SystemExit(f"Story JPEG ausente em {path}. Rode render.py --stories antes.")
-    return path
-
-
-def public_url(base: str, relative: Path) -> str:
-    return f"{base.rstrip('/')}/media/{relative.as_posix()}"
+def public_url(base: str, relative: str) -> str:
+    return f"{base.rstrip('/')}/{relative.lstrip('/')}"
 
 
 def graph(method: str, path: str, params: dict) -> dict:
@@ -97,7 +113,7 @@ def wait_finished(container_id: str, token: str) -> None:
 
 def publish_instagram(post: dict, urls: list[str], dry_run: bool) -> str | None:
     ig_user = env("IG_USER_ID", required=not dry_run)
-    token = env("META_ACCESS_TOKEN", required=not dry_run)
+    token = access_token(required=not dry_run)
     print(f"Instagram carrossel: {len(urls)} itens para {post['id']}")
     if dry_run:
         for url in urls:
@@ -143,7 +159,7 @@ def publish_instagram(post: dict, urls: list[str], dry_run: bool) -> str | None:
 
 def publish_story(story: dict, url: str, dry_run: bool) -> str | None:
     ig_user = env("IG_USER_ID", required=not dry_run)
-    token = env("META_ACCESS_TOKEN", required=not dry_run)
+    token = access_token(required=not dry_run)
     print(f"Instagram story {story['id']}: {url}")
     print("  A API não adiciona enquete, pergunta, link ou outro sticker interativo.")
     if dry_run:
@@ -171,7 +187,7 @@ def publish_story(story: dict, url: str, dry_run: bool) -> str | None:
 
 def publish_facebook(post: dict, urls: list[str], dry_run: bool) -> str | None:
     page_id = env("FB_PAGE_ID", required=not dry_run)
-    token = env("META_ACCESS_TOKEN", required=not dry_run)
+    token = access_token(required=not dry_run)
     print(f"Facebook: post com {len(urls)} fotos para {post['id']}")
     if dry_run:
         print("  enviaria fotos não publicadas e criaria o post da Página")
@@ -234,9 +250,8 @@ def main() -> None:
         if not args.force and already(entry, "instagram_story"):
             print(f"{story['id']} já está no log. Nada foi publicado de novo.")
             return
-        image = story_image(story, args.out)
-        relative = image.relative_to(args.out)
-        media_id = publish_story(story, public_url(base, relative), args.dry_run)
+        listed_images(story, args.out)
+        media_id = publish_story(story, public_url(base, story["publish_images"][0]), args.dry_run)
         if not args.dry_run:
             mark(log, args.log, story["id"], "instagram_story", {"status": "published", "media_id": media_id, "at": now})
         else:
@@ -251,8 +266,8 @@ def main() -> None:
         raise SystemExit("Use --id ou --date e --slot.")
 
     entry = log["posts"].get(post["id"], {})
-    slides = carousel_slides(post, args.out)
-    urls = [public_url(base, path.relative_to(args.out)) for path in slides]
+    listed_images(post, args.out)
+    urls = [public_url(base, relative) for relative in post["publish_images"]]
 
     want_ig = args.force or not already(entry, "instagram")
     want_fb = args.facebook and (args.force or not already(entry, "facebook"))

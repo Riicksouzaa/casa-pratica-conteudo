@@ -61,3 +61,14 @@ def find_story(calendar: dict, *, story_id: str | None = None, date: str | None 
 
 def slot_dir(slot: str) -> str:
     return slot.replace(":", "")
+
+
+def carousel_image_paths(post: dict, suffix: str = "png") -> list[str]:
+    """Paths relative to the rendered output folder."""
+    count = 1 + len(post.get("slides") or []) + 1
+    folder = f"{post['date']}/{slot_dir(post['slot'])}"
+    return [f"{folder}/slide_{index:02d}.{suffix}" for index in range(1, count + 1)]
+
+
+def story_image_path(story: dict, suffix: str = "png") -> str:
+    return f"{story['date']}/stories/{slot_dir(story['slot'])}/story.{suffix}"
