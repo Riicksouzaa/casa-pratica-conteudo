@@ -1,0 +1,152 @@
+name: Casa Prática scheduler
+run-name: ${{ inputs.parent && format('Scheduler after {0}', inputs.parent) || 'Casa Prática scheduler start' }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      parent:
+        description: Previous scheduler run (automatic chain only)
+        required: false
+        default: ""
+        type: string
+      probe:
+        description: Verify one delayed automatic cycle
+        required: false
+        default: false
+        type: boolean
+  schedule:
+    # Watchdog only. The chained timer is the primary scheduler.
+    - cron: "17 3,11,16,21 * * *"
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  plan:
+    if: ${{ github.ref == 'refs/heads/main' && vars.CASA_SCHEDULER_ENABLED == '1' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      CASA_SCHEDULER_ENABLED: ${{ vars.CASA_SCHEDULER_ENABLED }}
+      PARENT_RUN: ${{ inputs.parent }}
+      PROBE: ${{ inputs.probe && 'true' || 'false' }}
+    outputs:
+      go: ${{ steps.plan.outputs.go }}
+      mode: ${{ steps.plan.outputs.mode }}
+      environment: ${{ steps.plan.outputs.environment }}
+    steps:
+      - name: Checkout scheduler
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+          filter: blob:none
+          sparse-checkout: |
+            scripts/scheduler.py
+            scripts/due_post.py
+            casa_pipeline/__init__.py
+            casa_pipeline/calendar.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Plan next cycle
+        id: plan
+        run: python3 scripts/scheduler.py plan
+
+  delayed:
+    needs: plan
+    if: ${{ needs.plan.outputs.go == '1' && needs.plan.outputs.environment != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    environment:
+      name: ${{ needs.plan.outputs.environment }}
+      deployment: false
+    outputs:
+      continued: ${{ steps.tick.outputs.continued }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      CASA_SCHEDULER_ENABLED: ${{ vars.CASA_SCHEDULER_ENABLED }}
+      PARENT_RUN: ${{ inputs.parent }}
+      PROBE: ${{ inputs.probe && 'true' || 'false' }}
+    steps:
+      - name: Checkout scheduler
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+          filter: blob:none
+          sparse-checkout: |
+            scripts/scheduler.py
+            scripts/due_post.py
+            casa_pipeline/__init__.py
+            casa_pipeline/calendar.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Run delayed cycle
+        id: tick
+        env:
+          MODE: ${{ needs.plan.outputs.mode }}
+        run: python3 scripts/scheduler.py tick
+
+  final:
+    needs: plan
+    if: ${{ needs.plan.outputs.go == '1' && needs.plan.outputs.environment == '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    outputs:
+      continued: ${{ steps.tick.outputs.continued }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      CASA_SCHEDULER_ENABLED: ${{ vars.CASA_SCHEDULER_ENABLED }}
+      PARENT_RUN: ${{ inputs.parent }}
+      PROBE: ${{ inputs.probe && 'true' || 'false' }}
+    steps:
+      - name: Checkout scheduler
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+          filter: blob:none
+          sparse-checkout: |
+            scripts/scheduler.py
+            scripts/due_post.py
+            casa_pipeline/__init__.py
+            casa_pipeline/calendar.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Trigger calendar posts
+        id: tick
+        env:
+          MODE: ${{ needs.plan.outputs.mode }}
+        run: python3 scripts/scheduler.py tick
+
+  recover:
+    needs: [plan, delayed, final]
+    if: ${{ always() && !cancelled() && (needs.plan.result == 'failure' || (needs.delayed.result == 'failure' && needs.delayed.outputs.continued != '1') || (needs.final.result == 'failure' && needs.final.outputs.continued != '1')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: casa-wait-4
+      deployment: false
+    env:
+      GH_TOKEN: ${{ github.token }}
+      CASA_SCHEDULER_ENABLED: ${{ vars.CASA_SCHEDULER_ENABLED }}
+      PARENT_RUN: ${{ inputs.parent }}
+      PROBE: ${{ inputs.probe && 'true' || 'false' }}
+    steps:
+      - name: Checkout scheduler
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+          filter: blob:none
+          sparse-checkout: |
+            scripts/scheduler.py
+            scripts/due_post.py
+            casa_pipeline/__init__.py
+            casa_pipeline/calendar.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Restart chain after failure
+        run: python3 scripts/scheduler.py recover

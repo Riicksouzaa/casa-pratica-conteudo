@@ -8,6 +8,7 @@ on:
 concurrency:
   group: post
   cancel-in-progress: false
+  queue: max
 
 permissions:
   contents: write
@@ -28,6 +29,14 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Verify Casa Prática account
+        env:
+          IG_USER_ID: ${{ vars.IG_USER_ID }}
+          FB_PAGE_ID: ${{ vars.FB_PAGE_ID }}
+        run: |
+          test "$IG_USER_ID" = "17841472171500579"
+          test "$FB_PAGE_ID" = "1479505331920971"
+
       - name: Post due items
         env:
           POSTING_ENABLED: "1"
@@ -39,6 +48,7 @@ jobs:
         run: python3 scripts/due_post.py
 
       - name: Commit posted log
+        if: ${{ always() }}
         run: |
           set -euo pipefail
           if git diff --quiet -- data/posted-log.json && git diff --cached --quiet -- data/posted-log.json; then
