@@ -2,6 +2,7 @@
   "id": "2027-01-29-reel-1800",
   "video": "out/2027-01-29/reel/reel.mp4",
   "cover": "out/2027-01-29/reel/cover.jpg",
-  "sha256": "49c4da0eed9ec61a932ed015060c93f9af3c70aee52162c01c5b03d64c582910",
-  "duration": 20.333333
+  "music": "inventing-flight",
+  "sha256": "7760c5517874efad4c7cd0b9260112adb9032545ea01618fd10a920fcb40b2ec",
+  "duration": 20.332993
 }

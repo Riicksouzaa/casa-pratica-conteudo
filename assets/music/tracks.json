@@ -1,0 +1,39 @@
+{
+  "tracks": [
+    {
+      "id": "ukulele-song",
+      "file": "ukulele-song.mp3",
+      "title": "Ukulele Song",
+      "artist": "Rafael Krux",
+      "start": 8.0
+    },
+    {
+      "id": "advertime",
+      "file": "advertime.mp3",
+      "title": "Advertime",
+      "artist": "Rafael Krux",
+      "start": 4.0
+    },
+    {
+      "id": "and-just-like-that",
+      "file": "and-just-like-that.mp3",
+      "title": "And Just Like That",
+      "artist": "Bryan Teoh",
+      "start": 6.0
+    },
+    {
+      "id": "from-page-to-practice",
+      "file": "from-page-to-practice.mp3",
+      "title": "From Page to Practice",
+      "artist": "Bryan Teoh",
+      "start": 12.0
+    },
+    {
+      "id": "inventing-flight",
+      "file": "inventing-flight.mp3",
+      "title": "Inventing Flight",
+      "artist": "Bryan Teoh",
+      "start": 8.0
+    }
+  ]
+}

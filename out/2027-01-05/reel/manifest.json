@@ -2,6 +2,7 @@
   "id": "2027-01-05-reel-1800",
   "video": "out/2027-01-05/reel/reel.mp4",
   "cover": "out/2027-01-05/reel/cover.jpg",
-  "sha256": "85c56321480cdfa2364250df88250737c5ccb4d81140c969d36d352e6a487e21",
-  "duration": 20.333333
+  "music": "ukulele-song",
+  "sha256": "bfd9ccee80d3d52994a60b8400923c6d07d01819621850d1142850a9973e8b51",
+  "duration": 20.332993
 }

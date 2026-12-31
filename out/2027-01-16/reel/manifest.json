@@ -2,6 +2,7 @@
   "id": "2027-01-16-reel-1800",
   "video": "out/2027-01-16/reel/reel.mp4",
   "cover": "out/2027-01-16/reel/cover.jpg",
-  "sha256": "5161eaab3823bfeee24e7bc5b44e759672e0d54af63c74993711f9638ac352fe",
-  "duration": 20.333333
+  "music": "advertime",
+  "sha256": "a2d2a3a22aa766d63f8a98eab3da67b38892d23f84e2e4d0c02361f6b38aa5e8",
+  "duration": 20.332993
 }

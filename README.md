@@ -31,7 +31,7 @@ python3 -m playwright install chromium
 ```bash
 python3 content/build_calendar.py
 python3 content/build_reels.py
-python3 -m unittest tests/test_calendar.py tests/test_due_post.py
+python3 -m unittest tests/test_calendar.py tests/test_due_post.py tests/test_reel_music.py
 
 python3 render.py --date 2026-12-31 --slot 12:30
 python3 render.py --id 2026-12-31-1230
@@ -58,7 +58,7 @@ Saída do carrossel: `out/<data>/<hhmm>/slide_01.png`, os JPEG correspondentes, 
 
 Saída do story: `out/<data>/stories/<hhmm>/story.png` e `story.jpg`.
 
-Saída do reel: `out/<data>/reel/reel.mp4` e `out/<data>/reel/cover.jpg`. O vídeo é 1080×1920, H.264, 30 fps, com faixa AAC silenciosa. Não há música nem narração.
+Saída do reel: `out/<data>/reel/reel.mp4` e `out/<data>/reel/cover.jpg`. O vídeo é 1080×1920, H.264, 30 fps, com faixa AAC estéreo. A música de fundo é instrumental, CC0, e entra já no MP4. A faixa do dia é `índice % 5`, com ponto de entrada fixo, fade-in de 0,5 s, fade-out de 1,0 s e cerca de -16 LUFS. As licenças estão em `assets/music/LICENSES.md`. Não há narração.
 
 Os caminhos relativos ficam em cada item do calendário (`images` para PNG, `publish_images` para JPEG) e em `content/manifest.json`.
 
