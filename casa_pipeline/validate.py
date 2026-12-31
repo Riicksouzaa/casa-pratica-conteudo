@@ -8,9 +8,12 @@ from collections import Counter
 from casa_pipeline.calendar import (
     PILLAR_LABELS,
     PROMO_SLOTS,
+    REEL_SLOT,
     STORY_SLOTS,
     TIP_SLOTS,
     carousel_image_paths,
+    reel_cover_path,
+    reel_video_path,
     story_image_path,
 )
 
@@ -188,6 +191,7 @@ def validate_calendar(calendar: dict) -> list[str]:
         errors.append("dois carrosséis no mesmo horário")
 
     errors.extend(validate_stories(calendar, posts))
+    errors.extend(validate_reels(calendar, posts))
     return errors
 
 
@@ -280,4 +284,82 @@ def validate_stories(calendar: dict, posts: list[dict]) -> list[str]:
     if len(set(ordered)) != len(ordered):
         errors.append("dois stories no mesmo horário")
 
+    return errors
+
+
+PRICE_OR_CLAIM = [
+    r"r\$",
+    r"\bpreço",
+    r"\bpreco",
+    r"\breais\b",
+    r"\bdesconto\b",
+    r"\bpromoção\b",
+    r"\bpromocao\b",
+    r"\bcompre\b",
+    r"\bgarante\b",
+    r"\bcura\b",
+]
+
+
+def validate_reels(calendar: dict, posts: list[dict]) -> list[str]:
+    errors: list[str] = []
+    reels = calendar.get("reels")
+    if not isinstance(reels, list):
+        return ["reels precisa ser uma lista"]
+
+    lunch = [post for post in posts if post.get("slot") == "12:30"]
+    if len(reels) != len(lunch):
+        errors.append(f"esperado {len(lunch)} reels, veio {len(reels)}")
+
+    posts_by_id = {post.get("id"): post for post in posts}
+    ids = []
+    for reel, post in zip(reels, lunch):
+        rid = reel.get("id", "?")
+        ids.append(rid)
+        for field in ("id", "date", "slot", "title", "caption", "video", "cover", "carousel_id"):
+            if not reel.get(field):
+                errors.append(f"{rid}: campo ausente {field}")
+        if reel.get("slot") != REEL_SLOT:
+            errors.append(f"{rid}: reel precisa ser às {REEL_SLOT}")
+        if reel.get("date") != post.get("date") or reel.get("carousel_id") != post.get("id"):
+            errors.append(f"{rid}: reel fora do carrossel das 12:30 do mesmo dia")
+        if reel.get("title") != post.get("title"):
+            errors.append(f"{rid}: título diferente do carrossel das 12:30")
+        if reel.get("id") != f"{reel.get('date')}-reel-1800":
+            errors.append(f"{rid}: id fora do padrão")
+        if reel.get("video") != reel_video_path(reel) or reel.get("cover") != reel_cover_path(reel):
+            errors.append(f"{rid}: caminho de vídeo ou capa fora do padrão")
+
+        caption = reel.get("caption") or ""
+        if not caption.endswith("Salve pra usar depois."):
+            errors.append(f"{rid}: legenda precisa terminar com o pedido para salvar")
+        tags = re.findall(r"#[\wÀ-ÿ]+", caption)
+        if not 3 <= len(tags) <= 5:
+            errors.append(f"{rid}: legenda com {len(tags)} hashtags")
+        if len(caption) > 1500:
+            errors.append(f"{rid}: legenda com {len(caption)} caracteres")
+
+        blob = f"{reel.get('title', '')}\n{caption}".lower()
+        for pattern in BANNED:
+            if re.search(pattern, blob, flags=re.IGNORECASE):
+                errors.append(f"{rid}: expressão bloqueada /{pattern}/")
+        for pattern in PRICE_OR_CLAIM:
+            if re.search(pattern, blob, flags=re.IGNORECASE):
+                errors.append(f"{rid}: preço ou promessa bloqueada /{pattern}/")
+        for brand in BRANDS:
+            if re.search(rf"\b{re.escape(brand)}\b", blob):
+                errors.append(f"{rid}: marca citada ({brand})")
+        source = posts_by_id.get(reel.get("carousel_id"))
+        if source and source.get("slot") != "12:30":
+            errors.append(f"{rid}: fonte não é o carrossel das 12:30")
+
+    if reels and (reels[0].get("date"), reels[0].get("slot")) != ("2026-12-31", "18:00"):
+        errors.append("o primeiro reel precisa ser 2026-12-31 18:00")
+    if len(set(ids)) != len(ids):
+        errors.append("ids de reel repetidos")
+    ordered = [(reel.get("date"), reel.get("slot")) for reel in reels]
+    if ordered != sorted(ordered):
+        errors.append("reels fora de ordem")
+    if len(set(ordered)) != len(ordered):
+        errors.append("dois reels no mesmo horário")
     return errors

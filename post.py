@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Publish one rendered carousel or story. --dry-run never calls the Graph API."""
+"""Publish one rendered carousel, story, or reel. --dry-run never calls the Graph API."""
 
 from __future__ import annotations
 
@@ -13,7 +13,15 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
-from casa_pipeline.calendar import DEFAULT_CALENDAR, ROOT, find_post, find_story, load_calendar
+from casa_pipeline.calendar import (
+    DEFAULT_CALENDAR,
+    ROOT,
+    find_post,
+    find_reel,
+    find_story,
+    load_calendar,
+    out_relative,
+)
 
 GRAPH_VERSION = os.environ.get("META_GRAPH_VERSION", "v21.0")
 GRAPH = f"https://graph.facebook.com/{GRAPH_VERSION}"
@@ -75,7 +83,16 @@ def listed_images(item: dict, out_root: Path) -> list[Path]:
 
 
 def public_url(base: str, relative: str) -> str:
-    return f"{base.rstrip('/')}/{relative.lstrip('/')}"
+    """Join a public base with a calendar path.
+
+    PUBLIC_BASE_URL may end in /out, as with raw GitHub or GitHub Pages, or it
+    may be the site root. Paths may be relative to out/ or start with out/.
+    """
+    base = base.rstrip("/")
+    relative = out_relative(relative)
+    if not base.endswith("/out"):
+        relative = f"out/{relative}"
+    return f"{base}/{relative}"
 
 
 def graph(method: str, path: str, params: dict) -> dict:
@@ -99,8 +116,8 @@ def graph(method: str, path: str, params: dict) -> dict:
     return payload
 
 
-def wait_finished(container_id: str, token: str) -> None:
-    for _ in range(12):
+def wait_finished(container_id: str, token: str, attempts: int = 12) -> None:
+    for _ in range(attempts):
         status = graph("GET", container_id, {"fields": "status_code", "access_token": token})
         code = status.get("status_code")
         if code == "FINISHED":
@@ -185,6 +202,48 @@ def publish_story(story: dict, url: str, dry_run: bool) -> str | None:
     return published["id"]
 
 
+def reel_files(reel: dict, out_root: Path) -> tuple[Path, Path]:
+    video = out_root / out_relative(reel["video"])
+    cover = out_root / out_relative(reel["cover"])
+    if not video.is_file():
+        raise SystemExit(f"Vídeo ausente: {video}. Rode render_reel.py antes.")
+    if not cover.is_file():
+        raise SystemExit(f"Capa ausente: {cover}. Rode render_reel.py antes.")
+    return video, cover
+
+
+def reel_container_params(reel: dict, video_url: str, cover_url: str, token: str = "") -> dict:
+    return {
+        "media_type": "REELS",
+        "video_url": video_url,
+        "caption": reel["caption"],
+        "cover_url": cover_url,
+        "share_to_feed": "true",
+        "access_token": token,
+    }
+
+
+def publish_reel(reel: dict, video_url: str, cover_url: str, dry_run: bool) -> str | None:
+    ig_user = env("IG_USER_ID", required=not dry_run)
+    token = access_token(required=not dry_run)
+    print(f"Instagram reel {reel['id']}")
+    print(f"  video {video_url}")
+    print(f"  cover {cover_url}")
+    if dry_run:
+        print("  criaria um container REELS, esperaria FINISHED e chamaria media_publish")
+        return None
+
+    created = graph("POST", f"{ig_user}/media", reel_container_params(reel, video_url, cover_url, token))
+    wait_finished(created["id"], token, attempts=60)
+    published = graph(
+        "POST",
+        f"{ig_user}/media_publish",
+        {"creation_id": created["id"], "access_token": token},
+    )
+    print(f"Reel publicado: {published['id']}")
+    return published["id"]
+
+
 def publish_facebook(post: dict, urls: list[str], dry_run: bool) -> str | None:
     page_id = env("FB_PAGE_ID", required=not dry_run)
     token = access_token(required=not dry_run)
@@ -221,11 +280,12 @@ def mark(log: dict, path: Path, item_id: str, channel: str, payload: dict) -> No
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Publica um carrossel ou um story já renderizado.")
+    parser = argparse.ArgumentParser(description="Publica um carrossel, um story ou um reel já renderizado.")
     parser.add_argument("--date")
     parser.add_argument("--slot")
     parser.add_argument("--id", dest="id")
     parser.add_argument("--stories", action="store_true")
+    parser.add_argument("--reels", action="store_true")
     parser.add_argument("--calendar", type=Path, default=DEFAULT_CALENDAR)
     parser.add_argument("--out", type=Path, default=ROOT / "out")
     parser.add_argument("--log", type=Path, default=DEFAULT_LOG)
@@ -238,6 +298,30 @@ def main() -> None:
     log = load_log(args.log)
     base = env("PUBLIC_BASE_URL", required=not args.dry_run) or "https://PUBLIC_BASE_URL.example"
     now = datetime.now(timezone.utc).isoformat()
+
+    if args.reels:
+        if args.id:
+            reel = find_reel(calendar, reel_id=args.id)
+        elif args.date:
+            reel = find_reel(calendar, date=args.date, slot=args.slot or "18:00")
+        else:
+            raise SystemExit("Use --id ou --date.")
+        entry = log["posts"].get(reel["id"], {})
+        if not args.force and already(entry, "instagram_reel"):
+            print(f"{reel['id']} já está no log. Nada foi publicado de novo.")
+            return
+        reel_files(reel, args.out)
+        media_id = publish_reel(
+            reel,
+            public_url(base, reel["video"]),
+            public_url(base, reel["cover"]),
+            args.dry_run,
+        )
+        if not args.dry_run:
+            mark(log, args.log, reel["id"], "instagram_reel", {"status": "published", "media_id": media_id, "at": now})
+        else:
+            print("Dry-run: nenhuma chamada de publicação foi feita e o log não mudou.")
+        return
 
     if args.stories:
         if args.id:

@@ -26,6 +26,7 @@ SLOT_LABELS = {
 STORY_SLOTS = ("07:35", "10:00", "12:35", "19:35", "21:30")
 PROMO_SLOTS = {"07:30": "07:35", "12:30": "12:35", "19:30": "19:35"}
 TIP_SLOTS = ("10:00", "21:30")
+REEL_SLOT = "18:00"
 
 
 def load_calendar(path: Path | None = None) -> dict:
@@ -59,6 +60,10 @@ def find_story(calendar: dict, *, story_id: str | None = None, date: str | None 
     return find_item(calendar.get("stories") or [], item_id=story_id, date=date, slot=slot, label="Story")
 
 
+def find_reel(calendar: dict, *, reel_id: str | None = None, date: str | None = None, slot: str | None = None) -> dict:
+    return find_item(calendar.get("reels") or [], item_id=reel_id, date=date, slot=slot or REEL_SLOT, label="Reel")
+
+
 def slot_dir(slot: str) -> str:
     return slot.replace(":", "")
 
@@ -72,3 +77,17 @@ def carousel_image_paths(post: dict, suffix: str = "png") -> list[str]:
 
 def story_image_path(story: dict, suffix: str = "png") -> str:
     return f"{story['date']}/stories/{slot_dir(story['slot'])}/story.{suffix}"
+
+
+def reel_video_path(reel: dict) -> str:
+    return f"out/{reel['date']}/reel/reel.mp4"
+
+
+def reel_cover_path(reel: dict) -> str:
+    return f"out/{reel['date']}/reel/cover.jpg"
+
+
+def out_relative(path: str) -> str:
+    """Path inside out/, accepting calendar paths that already start with out/."""
+    relative = path.lstrip("/")
+    return relative[4:] if relative.startswith("out/") else relative

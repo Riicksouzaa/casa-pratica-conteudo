@@ -21,6 +21,14 @@ Fluxo do story:
 
 A API não coloca sticker interativo no story: enquete, caixinha de pergunta, link, localização e música ficam de fora. O texto precisa estar na própria imagem. Story também não aceita legenda nem `alt_text`.
 
+Fluxo do reel:
+
+1. `POST /{ig-user-id}/media` com `media_type=REELS`, `video_url`, `caption`, `cover_url` e `share_to_feed=true`.
+2. Consultar `status_code` até `FINISHED`. O vídeo pode levar alguns minutos; o poster espera até cerca de 5 minutos.
+3. `POST /{ig-user-id}/media_publish` com `creation_id`.
+
+O reel das 18:00 segue as mesmas regras de idempotência e de atraso: se já estiver no log, não publica de novo; se passar de 90 minutos, é pulado.
+
 O Facebook é opcional e vale só para o carrossel: fotos não publicadas em `/{page-id}/photos` e depois um post em `/{page-id}/feed` com `attached_media`.
 
 ## Variáveis
@@ -31,7 +39,7 @@ O Facebook é opcional e vale só para o carrossel: fotos não publicadas em `/{
 | `FB_PAGE_ID` | ID da Página ligada ao Instagram, só se for publicar no Facebook |
 | `META_ACCESS_TOKEN` | Token da Página. Use este ou `META_ACCESS_TOKEN_FILE` |
 | `META_ACCESS_TOKEN_FILE` | Caminho de um arquivo com o token, se ele não estiver na variável |
-| `PUBLIC_BASE_URL` | Prefixo HTTPS público. A URL final é `PUBLIC_BASE_URL` + `/` + caminho relativo dentro de `out/` |
+| `PUBLIC_BASE_URL` | Prefixo HTTPS público. Pode terminar em `/out` ou ser a raiz do site. O poster aceita os dois |
 | `META_GRAPH_VERSION` | Opcional. O padrão do código é `v21.0` |
 | `POSTING_ENABLED` | Precisa ser `1` para `scripts/due_post.py` publicar |
 
@@ -83,10 +91,32 @@ O caminho depois da barra é o mesmo caminho relativo dentro de `out/`. Ele est�
 Para servir a pasta `out/` de um repositório GitHub público:
 
 ```bash
-PUBLIC_BASE_URL=https://raw.githubusercontent.com/ORG/REPO/BRANCH/out
+PUBLIC_BASE_URL=https://raw.githubusercontent.com/Riicksouzaa/casa-pratica-conteudo/main/out
 ```
 
-Confirme no navegador que essa URL abre o JPEG, sem login. A Meta não baixa arquivo de página privada. Os PNG podem ficar no mesmo repositório; a publicação usa o JPEG ao lado, porque a API recusa PNG.
+`raw.githubusercontent.com` entrega JPEG, mas serve MP4 como `application/octet-stream`. A Meta pode recusar esse tipo no reel. Para o vídeo, use o GitHub Pages, que serve o MP4 como `video/mp4`:
+
+```bash
+PUBLIC_BASE_URL=https://riicksouzaa.github.io/casa-pratica-conteudo/out
+```
+
+O poster também aceita a raiz do Pages:
+
+```bash
+PUBLIC_BASE_URL=https://riicksouzaa.github.io/casa-pratica-conteudo
+```
+
+O Pages deste repositório sai da branch `main`, pasta raiz. O arquivo `.nojekyll` já está no repositório. Se o Pages ainda não estiver ligado, ative com:
+
+```bash
+gh api -X POST repos/Riicksouzaa/casa-pratica-conteudo/pages \
+  -f "source[branch]=main" \
+  -f "source[path]=/"
+```
+
+Ou em Settings → Pages: Deploy from a branch, `main`, `/ (root)`.
+
+Confirme no navegador que a URL abre o JPEG e o MP4, sem login. A Meta não baixa arquivo de página privada. Os PNG podem ficar no mesmo repositório; a publicação do feed e do story usa o JPEG ao lado, porque a API recusa PNG.
 
 `scripts/stage_public.py` copia os mesmos caminhos relativos para `host/media/`, se a hospedagem for uma pasta estática em vez do GitHub.
 
@@ -96,7 +126,7 @@ Os arquivos precisam continuar públicos enquanto a Meta cria o container.
 
 Origin CI roda em push e pull request. Ele não tem gatilho de horário, então não serve para os posts do dia.
 
-A fila começa em 2026-12-31 às 12:30. Nesse dia não há item às 07:30, 07:35 nem 10:00.
+A fila começa em 2026-12-31 às 12:30. Nesse dia não há item às 07:30, 07:35 nem 10:00. O reel do dia sai às 18:00.
 
 Rode a checagem com:
 
@@ -127,5 +157,8 @@ python3 render.py --date 2026-12-31 --slot 12:30
 python3 post.py --date 2026-12-31 --slot 12:30 --dry-run
 python3 render.py --stories --date 2026-12-31 --slot 12:35
 python3 post.py --stories --date 2026-12-31 --slot 12:35 --dry-run
+python3 render_reel.py --date 2026-12-31
+python3 post.py --reels --date 2026-12-31 --dry-run
 python3 scripts/due_post.py --dry-run
+python3 scripts/due_post.py --dry-run --now 2026-12-31T18:05:00-03:00
 ```

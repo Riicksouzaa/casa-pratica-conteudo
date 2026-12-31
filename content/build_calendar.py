@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from build_reels import build_reels  # noqa: E402
 from carousel_copy import POSTS  # noqa: E402
 from tip_copy import TIPS  # noqa: E402
 from casa_pipeline.calendar import carousel_image_paths, story_image_path  # noqa: E402
@@ -141,7 +142,10 @@ def main() -> None:
         "story_slots": ["07:35", "10:00", "12:35", "19:35", "21:30"],
         "posts": posts,
         "stories": stories,
+        "reel_slot": "18:00",
+        "reels": [],
     }
+    calendar["reels"] = build_reels(calendar)
     dest = Path(__file__).resolve().parent / "calendar.json"
     dest.write_text(json.dumps(calendar, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
@@ -151,10 +155,14 @@ def main() -> None:
         + [path for story in stories for path in story["images"]],
         "publish_images": [path for post in posts for path in post["publish_images"]]
         + [path for story in stories for path in story["publish_images"]],
+        "reels": [
+            {"id": reel["id"], "video": reel["video"], "cover": reel["cover"]}
+            for reel in calendar["reels"]
+        ],
     }
     manifest_path = Path(__file__).resolve().parent / "manifest.json"
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"escreveu {dest} com {len(posts)} posts e {len(stories)} stories")
+    print(f"escreveu {dest} com {len(posts)} posts, {len(stories)} stories e {len(calendar['reels'])} reels")
     print(f"escreveu {manifest_path} com {len(manifest['images'])} PNG e {len(manifest['publish_images'])} JPEG")
 
 

@@ -51,6 +51,8 @@ def scheduled_at(item: dict) -> datetime:
 
 
 def channel_for(item: dict) -> str:
+    if item.get("item_type") == "reel" or item.get("video"):
+        return "instagram_reel"
     return "instagram_story" if item.get("kind") in {"promo", "tip"} else "instagram"
 
 
@@ -66,6 +68,8 @@ def queue(calendar: dict) -> list[dict]:
         items.append({**post, "item_type": "carousel"})
     for story in calendar.get("stories") or []:
         items.append({**story, "item_type": "story"})
+    for reel in calendar.get("reels") or []:
+        items.append({**reel, "item_type": "reel"})
     items.sort(key=lambda item: (scheduled_at(item), item["id"]))
     return items
 
@@ -74,6 +78,8 @@ def run_post(item: dict, dry_run: bool, facebook: bool) -> None:
     command = [sys.executable, str(ROOT / "post.py"), "--id", item["id"]]
     if item["item_type"] == "story":
         command.append("--stories")
+    if item["item_type"] == "reel":
+        command.append("--reels")
     if facebook and item["item_type"] == "carousel":
         command.append("--facebook")
     if dry_run:

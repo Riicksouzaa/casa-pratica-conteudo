@@ -7727,5 +7727,307 @@
         "2027-01-30/stories/1000/story.jpg"
       ]
     }
+  ],
+  "reels": [
+    {
+      "id": "2026-12-31-reel-1800",
+      "date": "2026-12-31",
+      "slot": "18:00",
+      "carousel_id": "2026-12-31-1230",
+      "title": "Fogão engordurado antes do almoço",
+      "caption": "Fogão engordurado pede pouco produto e um pouco de método.\n\n#dicasdelimpeza #cozinha #rotinadecasa #casapratica\n\nSalve pra usar depois.",
+      "video": "out/2026-12-31/reel/reel.mp4",
+      "cover": "out/2026-12-31/reel/cover.jpg"
+    },
+    {
+      "id": "2027-01-01-reel-1800",
+      "date": "2027-01-01",
+      "slot": "18:00",
+      "carousel_id": "2027-01-01-1230",
+      "title": "Leia a etiqueta antes de lavar",
+      "caption": "A etiqueta evita peça encolhida e cor manchada.\n\n#lavanderia #cuidadoscomroupa #dicasdecasa #casapratica\n\nSalve pra usar depois.",
+      "video": "out/2027-01-01/reel/reel.mp4",
+      "cover": "out/2027-01-01/reel/cover.jpg"
+    },
+    {
+      "id": "2027-01-02-reel-1800",
+      "date": "2027-01-02",
+      "slot": "18:00",
+      "carousel_id": "2027-01-02-1230",
+      "title": "Micro-ondas limpo por dentro",
+      "caption": "Respingo de comida sai melhor depois do vapor.\n\n#dicasdelimpeza #cozinha #microondas #casapratica\n\nSalve pra usar depois.",
+      "video": "out/2027-01-02/reel/reel.mp4",
+      "cover": "out/2027-01-02/reel/cover.jpg"
+    },
+    {
+      "id": "2027-01-03-reel-1800",
+      "date": "2027-01-03",
+      "slot": "18:00",
+      "carousel_id": "2027-01-03-1230",
+      "title": "Separe a roupa por cor",
+      "caption": "Separar por cor evita camiseta branca acinzentada.\n\n#lavanderia #roupas #dicasdecasa #casapratica\n\nSalve pra usar depois.",
+      "video": "out/2027-01-03/reel/reel.mp4",
+      "cover": "out/2027-01-03/reel/cover.jpg"
+    },
+    {
+      "id": "2027-01-04-reel-1800",
+      "date": "2027-01-04",
+      "slot": "18:00",
+      "carousel_id": "2027-01-04-1230",
+      "title": "Box do banheiro sem misturar produto",
+      "caption": "Box limpo começa no banho, com o rodo, e segue com um produto só.\n\n#dicasdelimpeza #banheiro #seguranca #casapratica\n\nSalve pra usar depois.",
+      "video": "out/2027-01-04/reel/reel.mp4",
+      "cover": "out/2027-01-04/reel/cover.jpg"
+    },
+    {
+      "id": "2027-01-05-reel-1800",
+      "date": "2027-01-05",
+      "slot": "18:00",
+      "carousel_id": "2027-01-05-1230",
+      "title": "Mancha de suor na camiseta",
+      "caption": "Mancha de suor sai melhor antes de secar e antes do ferro.\n\n#lavanderia #tiramanchas #dicasdecasa #casapratica\n\nSalve pra usar depois.",
+      "video": "out/2027-01-05/reel/reel.mp4",
+      "cover": "out/2027-01-05/reel/cover.jpg"
+    },
+    {
+      "id": "2027-01-06-reel-1800",
+      "date": "2027-01-06",
+      "slot": "18:00",
+      "carousel_id": "2027-01-06-1230",
+      "title": "Limpe a geladeira por dentro",
+      "caption": "Geladeira limpa por dentro, uma prateleira por vez.\n\n#dicasdelimpeza #geladeira #cozinha #casapratica\n\nSalve pra usar depois.",
+      "video": "out/2027-01-06/reel/reel.mp4",
+      "cover": "out/2027-01-06/reel/cover.jpg"
+    },
+    {
+      "id": "2027-01-07-reel-1800",
+      "date": "2027-01-07",
+      "slot": "18:00",
+      "carousel_id": "2027-01-07-1230",
+      "title": "Toalha macia depois de secar",
+      "caption": "Toalha áspera muitas vezes é excesso de sabão ou secagem incompleta.\n\n#lavanderia #toalha #dicasdecasa #casapratica\n\nSalve pra usar depois.",
+      "video": "out/2027-01-07/reel/reel.mp4",
+      "cover": "out/2027-01-07/reel/cover.jpg"
+    },
+    {
+      "id": "2027-01-08-reel-1800",
+      "date": "2027-01-08",
+      "slot": "18:00",
+      "carousel_id": "2027-01-08-1230",
+      "title": "Lave o pano de chão do jeito certo",
+      "caption": "Pano de chão limpo muda o resultado da faxina.\n\n#dicasdelimpeza #faxina #seguranca #casapratica\n\nSalve pra usar depois.",
+      "video": "out/2027-01-08/reel/reel.mp4",
+      "cover": "out/2027-01-08/reel/cover.jpg"
+    },
+    {
+      "id": "2027-01-09-reel-1800",
+      "date": "2027-01-09",
+      "slot": "18:00",
+      "carousel_id": "2027-01-09-1230",
+      "title": "Não encha demais a máquina",
+      "caption": "Máquina cheia demais lava pior e gasta sabão à toa.\n\n#lavanderia #maquinadelavar #dicasdecasa #casapratica\n\nSalve pra usar depois.",
+      "video": "out/2027-01-09/reel/reel.mp4",
+      "cover": "out/2027-01-09/reel/cover.jpg"
+    },
+    {
+      "id": "2027-01-10-reel-1800",
+      "date": "2027-01-10",
+      "slot": "18:00",
+      "carousel_id": "2027-01-10-1230",
+      "title": "Filtro da coifa sem gordura grossa",
+      "caption": "Filtro de coifa engordurado segura cheiro e fumaça.\n\n#dicasdelimpeza #cozinha #coifa #casapratica\n\nSalve pra usar depois.",
+      "video": "out/2027-01-10/reel/reel.mp4",
+      "cover": "out/2027-01-10/reel/cover.jpg"
+    },
+    {
+      "id": "2027-01-11-reel-1800",
+      "date": "2027-01-11",
+      "slot": "18:00",
+      "carousel_id": "2027-01-11-1230",
+      "title": "Lave tênis de tecido sem deformar",
+      "caption": "Tênis de tecido pede escova, pouco sabão e secagem à sombra.\n\n#lavanderia #tenis #dicasdecasa #casapratica\n\nSalve pra usar depois.",
+      "video": "out/2027-01-11/reel/reel.mp4",
+      "cover": "out/2027-01-11/reel/cover.jpg"
+    },
+    {
+      "id": "2027-01-12-reel-1800",
+      "date": "2027-01-12",
+      "slot": "18:00",
+      "carousel_id": "2027-01-12-1230",
+      "title": "Rejunte escuro pede escova, não mistura",
+      "caption": "Rejunte escuro sai com escova, enxágue e um produto só.\n\n#dicasdelimpeza #piso #seguranca #casapratica\n\nSalve pra usar depois.",
+      "video": "out/2027-01-12/reel/reel.mp4",
+      "cover": "out/2027-01-12/reel/cover.jpg"
+    },
+    {
+      "id": "2027-01-13-reel-1800",
+      "date": "2027-01-13",
+      "slot": "18:00",
+      "carousel_id": "2027-01-13-1230",
+      "title": "Bolinha na malha tem como diminuir",
+      "caption": "Bolinha aparece com atrito. Lavar do avesso e separar peça áspera ajuda.\n\n#lavanderia #malha #dicasdecasa #casapratica\n\nSalve pra usar depois.",
+      "video": "out/2027-01-13/reel/reel.mp4",
+      "cover": "out/2027-01-13/reel/cover.jpg"
+    },
+    {
+      "id": "2027-01-14-reel-1800",
+      "date": "2027-01-14",
+      "slot": "18:00",
+      "carousel_id": "2027-01-14-1230",
+      "title": "Ventilador sem a crosta de poeira",
+      "caption": "Ventilador empoeirado espalha pó quando liga.\n\n#dicasdelimpeza #ventilador #dicasdecasa #casapratica\n\nSalve pra usar depois.",
+      "video": "out/2027-01-14/reel/reel.mp4",
+      "cover": "out/2027-01-14/reel/cover.jpg"
+    },
+    {
+      "id": "2027-01-15-reel-1800",
+      "date": "2027-01-15",
+      "slot": "18:00",
+      "carousel_id": "2027-01-15-1230",
+      "title": "Quando o edredom cabe na máquina",
+      "caption": "Edredom só vai para a máquina se a etiqueta permitir e se houver folga no cesto.\n\n#lavanderia #edredom #dicasdecasa #casapratica\n\nSalve pra usar depois.",
+      "video": "out/2027-01-15/reel/reel.mp4",
+      "cover": "out/2027-01-15/reel/cover.jpg"
+    },
+    {
+      "id": "2027-01-16-reel-1800",
+      "date": "2027-01-16",
+      "slot": "18:00",
+      "carousel_id": "2027-01-16-1230",
+      "title": "Marca de água no inox",
+      "caption": "Marca de água no inox diminui quando você seca logo depois de lavar.\n\n#dicasdelimpeza #inox #cozinha #casapratica\n\nSalve pra usar depois.",
+      "video": "out/2027-01-16/reel/reel.mp4",
+      "cover": "out/2027-01-16/reel/cover.jpg"
+    },
+    {
+      "id": "2027-01-17-reel-1800",
+      "date": "2027-01-17",
+      "slot": "18:00",
+      "carousel_id": "2027-01-17-1230",
+      "title": "Mancha de gordura na roupa",
+      "caption": "Mancha de gordura pede detergente na hora, antes de secar.\n\n#lavanderia #tiramanchas #dicasdecasa #casapratica\n\nSalve pra usar depois.",
+      "video": "out/2027-01-17/reel/reel.mp4",
+      "cover": "out/2027-01-17/reel/cover.jpg"
+    },
+    {
+      "id": "2027-01-18-reel-1800",
+      "date": "2027-01-18",
+      "slot": "18:00",
+      "carousel_id": "2027-01-18-1230",
+      "title": "Ralo da pia sem resto de comida",
+      "caption": "Ralo de cozinha entope com resto de comida e óleo.\n\n#dicasdelimpeza #cozinha #ralo #casapratica\n\nSalve pra usar depois.",
+      "video": "out/2027-01-18/reel/reel.mp4",
+      "cover": "out/2027-01-18/reel/cover.jpg"
+    },
+    {
+      "id": "2027-01-19-reel-1800",
+      "date": "2027-01-19",
+      "slot": "18:00",
+      "carousel_id": "2027-01-19-1230",
+      "title": "Limpe o filtro da máquina",
+      "caption": "Filtro da máquina junta fiapo, moeda e cabelo.\n\n#lavanderia #manutencao #dicasdecasa #casapratica\n\nSalve pra usar depois.",
+      "video": "out/2027-01-19/reel/reel.mp4",
+      "cover": "out/2027-01-19/reel/cover.jpg"
+    },
+    {
+      "id": "2027-01-20-reel-1800",
+      "date": "2027-01-20",
+      "slot": "18:00",
+      "carousel_id": "2027-01-20-1230",
+      "title": "Espelho limpo, sem fiapo",
+      "caption": "Espelho fica limpo com pano pouco úmido e outro pano seco.\n\n#dicasdelimpeza #banheiro #dicasdecasa #casapratica\n\nSalve pra usar depois.",
+      "video": "out/2027-01-20/reel/reel.mp4",
+      "cover": "out/2027-01-20/reel/cover.jpg"
+    },
+    {
+      "id": "2027-01-21-reel-1800",
+      "date": "2027-01-21",
+      "slot": "18:00",
+      "carousel_id": "2027-01-21-1230",
+      "title": "Passar camisa sem marca de ferro",
+      "caption": "Camisa bem passada começa úmida e com o ferro na temperatura da etiqueta.\n\n#lavanderia #passarroupa #dicasdecasa #casapratica\n\nSalve pra usar depois.",
+      "video": "out/2027-01-21/reel/reel.mp4",
+      "cover": "out/2027-01-21/reel/cover.jpg"
+    },
+    {
+      "id": "2027-01-22-reel-1800",
+      "date": "2027-01-22",
+      "slot": "18:00",
+      "carousel_id": "2027-01-22-1230",
+      "title": "Lixeira da cozinha sem cheiro",
+      "caption": "Lixeira de cozinha cheira quando o saco fica tempo demais e a parede interna suja.\n\n#dicasdelimpeza #cozinha #lixeira #casapratica\n\nSalve pra usar depois.",
+      "video": "out/2027-01-22/reel/reel.mp4",
+      "cover": "out/2027-01-22/reel/cover.jpg"
+    },
+    {
+      "id": "2027-01-23-reel-1800",
+      "date": "2027-01-23",
+      "slot": "18:00",
+      "carousel_id": "2027-01-23-1230",
+      "title": "Guarde a roupa só depois de seca",
+      "caption": "Roupa úmida no armário volta a cheirar mal.\n\n#lavanderia #armario #dicasdecasa #casapratica\n\nSalve pra usar depois.",
+      "video": "out/2027-01-23/reel/reel.mp4",
+      "cover": "out/2027-01-23/reel/cover.jpg"
+    },
+    {
+      "id": "2027-01-24-reel-1800",
+      "date": "2027-01-24",
+      "slot": "18:00",
+      "carousel_id": "2027-01-24-1230",
+      "title": "Fritadeira sem óleo depois do uso",
+      "caption": "Fritadeira sem óleo limpa melhor depois de fria.\n\n#dicasdelimpeza #cozinha #fritadeira #casapratica\n\nSalve pra usar depois.",
+      "video": "out/2027-01-24/reel/reel.mp4",
+      "cover": "out/2027-01-24/reel/cover.jpg"
+    },
+    {
+      "id": "2027-01-25-reel-1800",
+      "date": "2027-01-25",
+      "slot": "18:00",
+      "carousel_id": "2027-01-25-1230",
+      "title": "Lavar cortina sem estragar o caimento",
+      "caption": "Cortina pede etiqueta, gancho fora e nada de torcer.\n\n#lavanderia #cortina #dicasdecasa #casapratica\n\nSalve pra usar depois.",
+      "video": "out/2027-01-25/reel/reel.mp4",
+      "cover": "out/2027-01-25/reel/cover.jpg"
+    },
+    {
+      "id": "2027-01-26-reel-1800",
+      "date": "2027-01-26",
+      "slot": "18:00",
+      "carousel_id": "2027-01-26-1230",
+      "title": "Poeira no alto do armário",
+      "caption": "Faxina rende mais de cima para baixo.\n\n#dicasdelimpeza #faxina #dicasdecasa #casapratica\n\nSalve pra usar depois.",
+      "video": "out/2027-01-26/reel/reel.mp4",
+      "cover": "out/2027-01-26/reel/cover.jpg"
+    },
+    {
+      "id": "2027-01-27-reel-1800",
+      "date": "2027-01-27",
+      "slot": "18:00",
+      "carousel_id": "2027-01-27-1230",
+      "title": "Toalha com cheiro de guardado",
+      "caption": "Cheiro de guardado pede nova lavagem e secagem completa, não perfume.\n\n#lavanderia #toalha #dicasdecasa #casapratica\n\nSalve pra usar depois.",
+      "video": "out/2027-01-27/reel/reel.mp4",
+      "cover": "out/2027-01-27/reel/cover.jpg"
+    },
+    {
+      "id": "2027-01-28-reel-1800",
+      "date": "2027-01-28",
+      "slot": "18:00",
+      "carousel_id": "2027-01-28-1230",
+      "title": "Vidro da janela sem marca",
+      "caption": "Vidro de janela marca quando o sol seca o produto cedo demais.\n\n#dicasdelimpeza #janela #dicasdecasa #casapratica\n\nSalve pra usar depois.",
+      "video": "out/2027-01-28/reel/reel.mp4",
+      "cover": "out/2027-01-28/reel/cover.jpg"
+    },
+    {
+      "id": "2027-01-29-reel-1800",
+      "date": "2027-01-29",
+      "slot": "18:00",
+      "carousel_id": "2027-01-29-1230",
+      "title": "Gola e punho antes da lavagem",
+      "caption": "Gola e punho pedem sabão antes da máquina.\n\n#lavanderia #camisa #dicasdecasa #casapratica\n\nSalve pra usar depois.",
+      "video": "out/2027-01-29/reel/reel.mp4",
+      "cover": "out/2027-01-29/reel/cover.jpg"
+    }
   ]
 }

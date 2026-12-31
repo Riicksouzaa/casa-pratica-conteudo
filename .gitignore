@@ -1,4 +1,5 @@
 host/media/
+out/**/reel/card_*.png
 data/posted-log.json
 __pycache__/
 *.pyc
